@@ -3,218 +3,707 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Affiliate Studio</title>
+  <title>Affiliate Pro Studio</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <meta name="theme-color" content="#ee4d2d" />
+  <meta name="theme-color" content="#f25c2a" />
   <style>
-    :root { --bg:#fff8f5; --card:#fff; --brand:#ee4d2d; --text:#1f2937; --muted:#6b7280; --line:#e5e7eb; }
-    * { box-sizing:border-box; }
-    body { font-family:system-ui,-apple-system,sans-serif; margin:0; background:var(--bg); color:var(--text); }
-    header { background:var(--brand); color:#fff; padding:16px; position:sticky; top:0; z-index:10; }
-    header h1 { margin:0; font-size:20px; }
-    header small { opacity:.92; }
-    nav { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
-    nav button { background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:6px 14px; font-weight:600; cursor:pointer; }
-    nav button.active { background:#fff; color:var(--brand); border-color:#fff; }
-    main { max-width:820px; margin:0 auto; padding:16px; }
-    .panel { display:none; }
-    .panel.active { display:block; }
-    .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:0 2px 10px rgba(0,0,0,.05); border:1px solid #f3e8e2; }
-    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
-    .stat { background:#fff; border-radius:12px; padding:12px; text-align:center; border:1px solid #f3e8e2; }
-    .stat b { display:block; font-size:20px; color:var(--brand); }
-    input, textarea, select { width:100%; margin:6px 0 10px; padding:10px; border:1px solid var(--line); border-radius:10px; font:inherit; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .btn { background:var(--brand); color:#fff; border:0; border-radius:10px; padding:9px 14px; font-weight:600; cursor:pointer; }
-    .btn.sec { background:#f3f4f6; color:var(--text); }
-    .btn.danger { background:#fee2e2; color:#991b1b; }
-    .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; background:#fff1ec; color:var(--brand); font-weight:600; }
-    .muted { color:var(--muted); font-size:13px; }
-    pre { white-space:pre-wrap; background:#fafafa; border:1px solid var(--line); padding:12px; border-radius:10px; font-family:inherit; margin:8px 0; }
+    :root {
+      --bg: #fff9f5;
+      --surface: #ffffff;
+      --brand: #f25c2a;
+      --brand-dark: #d94819;
+      --brand-soft: #fff1eb;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --green-bg: #ecfdf5;
+      --green-text: #047857;
+      --green-dot: #10b981;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid #f3e8e2;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 20px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff7847, #ee4d2d);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(238, 77, 45, 0.25);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 1px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #d1fae5;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green-dot);
+    }
+
+    /* Navigation Tabs */
+    .nav-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px 12px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-wrap::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 1 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #374151;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: #fff5f0; color: var(--brand); }
+    .tab-btn.active {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(242, 92, 42, 0.28);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid #f5ece6;
+    }
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .card-head p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .field { margin-bottom: 14px; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    .req { color: #ef4444; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      font: inherit;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(242, 92, 42, 0.12);
+    }
+    textarea { resize: vertical; min-height: 90px; }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 0;
+      background: var(--brand);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--brand-dark); }
+    .btn.sec { background: #f3f4f6; color: #374151; }
+    .btn.sec:hover { background: #e5e7eb; }
+    .btn.danger { background: #fee2e2; color: #b91c1c; }
+    .btn.sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid #f5ece6;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .stat b { display: block; font-size: 22px; color: var(--brand); }
+    .stat span { font-size: 12px; color: var(--muted); }
+
+    /* List Items */
+    .item-card {
+      border: 1px solid #f0e6df;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+    .output-box {
+      background: #fafafa;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-size: 14px;
+      margin: 12px 0;
+    }
+    .comic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 600px) {
+      .comic-grid { grid-template-columns: 1fr; }
+    }
+    .comic-frame {
+      border: 1.5px dashed #f3b59f;
+      background: #fffaf7;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .comic-frame strong { color: var(--brand); font-size: 13px; }
+    .muted { color: var(--muted); font-size: 13px; }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Affiliate Studio</h1>
-    <small>คลังสินค้า • สคริปต์ 3 ช็อต • บันทึกในเครื่องฟรี</small>
-    <nav>
-      <button class="active" data-tab="inventory" onclick="switchTab('inventory')">คลังสินค้า</button>
-      <button data-tab="studio" onclick="switchTab('studio')">สตูดิโอสคริปต์</button>
-      <button data-tab="backup" onclick="switchTab('backup')">สำรองข้อมูล / PWA</button>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Affiliate Pro Studio</h1>
+          <small>ศูนย์บัญชาการนายหน้าออนไลน์ครบวงจร</small>
+        </div>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span> บันทึกในเครื่องฟรี
+      </div>
+    </div>
+
+    <nav class="nav-wrap">
+      <button class="tab-btn" data-tab="inventory" onclick="switchTab('inventory')">
+        <span>🗂️</span> หาตัวตน &amp; คลังสินค้า
+      </button>
+      <button class="tab-btn active" data-tab="studio" onclick="switchTab('studio')">
+        <span>✨</span> สตูดิโอแกะรอย &amp; สคริปต์
+      </button>
+      <button class="tab-btn" data-tab="comic" onclick="switchTab('comic')">
+        <span>🎞️</span> การ์ตูน &amp; ใบงาน
+      </button>
+      <button class="tab-btn" data-tab="pwa" onclick="switchTab('pwa')">
+        <span>📱</span> ติดตั้ง PWA &amp; กฎหมาย/ภาษี
+      </button>
     </nav>
   </header>
 
   <main>
-    <section id="tab-inventory" class="panel active">
+    <!-- TAB 1: Inventory -->
+    <section id="tab-inventory" class="panel">
       <div class="stats" id="stats"></div>
+
       <div class="card">
-        <h3 style="margin-top:0;">เพิ่มสินค้าใหม่</h3>
-        <input id="pName" placeholder="ชื่อสินค้า เช่น เครื่องอบผ้าแห้งสนิท" />
-        <select id="pPlatform">
-          <option value="Shopee Affiliate">Shopee Affiliate</option>
-          <option value="Thaimart Affiliate">Thaimart Affiliate</option>
-          <option value="TikTok / อื่นๆ">TikTok / อื่นๆ</option>
-        </select>
-        <input id="pHook" placeholder="คำเปิด 3 วินาทีแรก (Hook)" />
-        <textarea id="pScript" rows="3" placeholder="ช็อต 1-3 สั้นๆ"></textarea>
-        <button class="btn" onclick="addItem()">บันทึกลงเครื่อง</button>
+        <div class="card-head">
+          <div class="icon-badge">📦</div>
+          <div>
+            <h2>เพิ่มสินค้าเข้าคลัง</h2>
+            <p>เก็บรายการสินค้า ลิงก์ และสถานะการถ่ายทำไว้ในเครื่อง</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>ชื่อสินค้า <span class="req">*</span></label>
+            <input id="invName" placeholder="เช่น เครื่องอบผ้าแห้งสนิท" />
+          </div>
+          <div class="field">
+            <label>แพลตฟอร์ม</label>
+            <select id="invPlatform">
+              <option value="Shopee Affiliate">Shopee Affiliate</option>
+              <option value="Thaimart Affiliate">Thaimart Affiliate</option>
+              <option value="TikTok / Reels">TikTok / Reels</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>ลิงก์สินค้า (ถ้ามี)</label>
+          <input id="invUrl" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label>Hook / สคริปต์ 3 ช็อต</label>
+          <textarea id="invScript" placeholder="1) ปัญหา 3 วิ 2) ใช้งานจริง 7 วิ 3) สรุป+ชี้เป้า 5 วิ"></textarea>
+        </div>
+        <button class="btn" onclick="addInventory()">บันทึกลงคลังสินค้า</button>
       </div>
-      <div id="list"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="icon-badge">📋</div>
+          <div>
+            <h2>คลังสินค้าของฉัน</h2>
+            <p>กดเปลี่ยนสถานะได้ทันทีเมื่อถ่ายหรือโพสต์คลิปแล้ว</p>
+          </div>
+        </div>
+        <div id="inventoryList"></div>
+      </div>
     </section>
 
-    <section id="tab-studio" class="panel">
+    <!-- TAB 2: Studio (Default Active like Screenshot) -->
+    <section id="tab-studio" class="panel active">
       <div class="card">
-        <h3 style="margin-top:0;">สร้างสคริปต์ 3 ช็อต (15 วินาที) อัตโนมัติ</h3>
-        <input id="sProduct" placeholder="ชื่อสินค้า เช่น บลูทูธชาร์จ-ฟังเพลงในรถ แบรนด์สีเหลือง" />
-        <input id="sPain" placeholder="ปัญหาที่คนเจอ เช่น รถรุ่นเก่าไม่มีบลูทูธ แบตชอบหมด" />
-        <input id="sBenefit" placeholder="จุดเด่น 1-2 ข้อ เช่น เสียบช่องจุดบุหรี่ได้ ชาร์จเร็ว" />
-        <button class="btn" onclick="generateScript()">สร้างสคริปต์ + แคปชัน</button>
-        <pre id="sOutput">กรอกข้อมูลด้านบนแล้วกด "สร้างสคริปต์ + แคปชัน"</pre>
-        <div class="row">
-          <button class="btn sec" onclick="copyStudio()">คัดลอกสคริปต์</button>
-          <button class="btn" onclick="saveStudioToList()">บันทึกลงคลังสินค้า</button>
+        <div class="card-head">
+          <div class="icon-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6"/><path d="M8 11h6"/>
+            </svg>
+          </div>
+          <div>
+            <h2>แกะรอยครีเอเตอร์ขายดี</h2>
+            <p>วางข้อมูลหรือบทพูดเพื่อแตกสูตรสคริปต์ 15 วิ (3 ช็อต)</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>ชื่อครีเอเตอร์ที่ไปส่องมา</label>
+            <input id="creatorName" placeholder="เช่น ครูกวางฉ่อง, คุณแอ็ป" />
+          </div>
+          <div class="field">
+            <label>แพลตฟอร์ม</label>
+            <select id="creatorPlatform">
+              <option value="Shopee Affiliate">Shopee Affiliate</option>
+              <option value="Thaimart Affiliate">Thaimart Affiliate</option>
+              <option value="TikTok Shop">TikTok Shop</option>
+              <option value="Facebook Reels">Facebook Reels</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>ชื่อสินค้า <span class="req">*</span></label>
+          <input id="productName" placeholder="เช่น พัดลมพกพาชาร์จ USB" />
+        </div>
+
+        <div class="field">
+          <label>ลิงก์ต้นฉบับ (URL)</label>
+          <input id="sourceUrl" placeholder="https://..." />
+        </div>
+
+        <div class="field">
+          <label>แคปชัน / บทพูด / คอมเมนต์ที่ไปส่องมา</label>
+          <textarea id="sourceNotes" placeholder="วางข้อความแคปชัน สรุป 3 วินาทีแรก หรือคำถามที่คนคอมเมนต์บ่อย..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn" onclick="generateScript()">✨ แตกสูตรสคริปต์ 15 วิ</button>
+          <button class="btn sec" onclick="saveStudioToInventory()">+ บันทึกลงคลังสินค้า</button>
+        </div>
+
+        <div id="studioResultWrap" style="display:none; margin-top:16px;">
+          <label>ผลลัพธ์สคริปต์ 3 ช็อต &amp; แคปชัน</label>
+          <div class="output-box" id="studioOutput"></div>
+          <div class="btn-row">
+            <button class="btn sec sm" onclick="copyText(document.getElementById('studioOutput').textContent)">คัดลอกทั้งหมด</button>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="tab-backup" class="panel">
+    <!-- TAB 3: Comic & Worksheet -->
+    <section id="tab-comic" class="panel">
       <div class="card">
-        <h3 style="margin-top:0;">สำรองและย้ายข้อมูล (JSON)</h3>
-        <p class="muted">ข้อมูลถูกเก็บในเบราว์เซอร์เครื่องนี้ หากเปลี่ยนเครื่องหรือล้างข้อมูล ให้กดส่งออกเก็บไว้</p>
-        <div class="row">
-          <button class="btn" onclick="exportJson()">ส่งออกไฟล์ JSON</button>
-          <label class="btn sec" style="cursor:pointer;">
+        <div class="card-head">
+          <div class="icon-badge">🎞️</div>
+          <div>
+            <h2>โครงร่างการ์ตูน 4 เฟรม / สตอรี่บอร์ด</h2>
+            <p>ใช้เป็นใบงานวางแผนก่อนถ่ายคลิปจริงหรือทำโพสต์ภาพนิ่ง</p>
+          </div>
+        </div>
+        <div class="field">
+          <label>ชื่อสินค้าที่ต้องการทำสตอรี่บอร์ด</label>
+          <input id="comicProduct" placeholder="เช่น เครื่องอบผ้าแห้งสนิท" />
+        </div>
+        <button class="btn" onclick="buildComic()">สร้างโครงร่าง 4 เฟรม</button>
+        <div class="comic-grid" id="comicGrid">
+          <div class="comic-frame"><strong>เฟรม 1 (ปัญหา):</strong><p class="muted">หน้าฝนตากผ้าไม่แห้ง กลิ่นอับกวนใจ</p></div>
+          <div class="comic-frame"><strong>เฟรม 2 (ทางออก):</strong><p class="muted">หยิบเครื่องอบผ้าแห้งสนิทมาใช้งาน</p></div>
+          <div class="comic-frame"><strong>เฟรม 3 (หลักฐาน):</strong><p class="muted">ผ้าแห้งฟู หอม น่าใส่ ประหยัดเวลา</p></div>
+          <div class="comic-frame"><strong>เฟรม 4 (ชี้เป้า):</strong><p class="muted">เช็กโปรโมชัน/พิกัดได้ที่ตะกร้าเลย</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PWA & Legal/Tax -->
+    <section id="tab-pwa" class="panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="icon-badge">💾</div>
+          <div>
+            <h2>สำรองและนำเข้าข้อมูล (JSON)</h2>
+            <p>ข้อมูลเก็บไว้ในเบราว์เซอร์เครื่องนี้ แนะนำให้กดสำรองไว้เป็นระยะ</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" onclick="exportJson()">ส่งออกไฟล์สำรอง (JSON)</button>
+          <label class="btn sec" style="margin:0; cursor:pointer;">
             นำเข้าไฟล์ JSON <input type="file" accept=".json" style="display:none;" onchange="importJson(event)" />
           </label>
         </div>
       </div>
+
       <div class="card">
-        <h3 style="margin-top:0;">ติดตั้งบนหน้าจอมือถือ</h3>
-        <p class="muted">iPhone (Safari): แชร์ → เพิ่มไปยังหน้าจอโฮม<br>Android (Chrome): เมนู ⋮ → เพิ่มลงในหน้าจอหลัก</p>
+        <div class="card-head">
+          <div class="icon-badge">📱</div>
+          <div>
+            <h2>วิธีติดตั้งลงหน้าจอมือถือ (PWA)</h2>
+            <p>ใช้งานเหมือนแอปจริงเต็มหน้าจอ</p>
+          </div>
+        </div>
+        <ul class="muted" style="margin:0; padding-left:18px;">
+          <li><strong>iPhone (Safari):</strong> กดปุ่มแชร์ (Share) → เลือก <strong>Add to Home Screen</strong> → กด Add</li>
+          <li><strong>Android (Chrome):</strong> กดจุดสามจุดมุมขวาบน → เลือก <strong>Add to Home screen</strong> หรือ Install app</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="icon-badge">⚖️</div>
+          <div>
+            <h2>เช็กลิสต์กฎหมาย &amp; ภาษีสำหรับนายหน้า</h2>
+            <p>แนวทางเบื้องต้นเพื่อความปลอดภัยในการทำงานเสริม</p>
+          </div>
+        </div>
+        <ul class="muted" style="margin:0; padding-left:18px;">
+          <li>ระบุสถานะผู้แนะนำ/รีวิวให้ชัดเจน ไม่ใช้คำกล่าวอ้างสรรพคุณเกินจริง</li>
+          <li>เก็บสรุปรายได้และใบหักภาษี ณ ที่จ่าย แยกโฟลเดอร์ไว้สำหรับยื่นภาษีประจำปี</li>
+          <li>หลีกเลี่ยงการลงคลิปหรือทำงานเสริมในเวลาราชการ</li>
+        </ul>
       </div>
     </section>
   </main>
 
   <script>
-    const KEY = "affiliate_studio_items_v2";
+    const KEY = "affiliate_pro_studio_v1";
     const STATUSES = ["ยังไม่ถ่าย", "ถ่ายแล้ว", "ลงคลิปแล้ว"];
     const defaults = [
-      { id: 1, name: "เครื่องอบผ้าแห้งสนิท", platform: "Shopee Affiliate", status: "ยังไม่ถ่าย", hook: "หน้าฝนตากผ้าในบ้านทีไรเหม็นอับ ลองเครื่องนี้จบเลย!", script: "1) โชว์ผ้าชื้น 3 วิ 2) เปิดเครื่องทำงาน 7 วิ 3) จับผ้าแห้งฟูชี้ตะกร้า 5 วิ" },
-      { id: 2, name: "บลูทูธชาร์จ-ฟังเพลงในรถ แบรนด์สีเหลือง", platform: "Shopee Affiliate", status: "ยังไม่ถ่าย", hook: "รถรุ่นเก่าไม่มีบลูทูธ แบตชอบหมด เสียบช่องจุดบุหรี่จบ!", script: "1) โชว์สายรก 3 วิ 2) เสียบตัวสีเหลือง+สายชาร์จ 7 วิ 3) ลองเปิดเพลงชี้ตะกร้า 5 วิ" }
+      {
+        id: 1,
+        name: "เครื่องอบผ้าแห้งสนิท",
+        platform: "Shopee Affiliate",
+        status: "ยังไม่ถ่าย",
+        url: "",
+        script: "Hook: หน้าฝนตากผ้าในบ้านทีไรเหม็นอับ ลองเครื่องนี้จบเลย!\n1) โชว์ผ้าชื้น 3 วิ\n2) เปิดเครื่องทำงาน 7 วิ\n3) จับผ้าแห้งฟูชี้ตะกร้า 5 วิ"
+      },
+      {
+        id: 2,
+        name: "บลูทูธชาร์จ-ฟังเพลงในรถ แบรนด์สีเหลือง",
+        platform: "Shopee Affiliate",
+        status: "ยังไม่ถ่าย",
+        url: "",
+        script: "Hook: รถรุ่นเก่าไม่มีบลูทูธ แบตชอบหมด เสียบช่องจุดบุหรี่จบ!\n1) โชว์สายรก 3 วิ\n2) เสียบตัวสีเหลือง+สายชาร์จ 7 วิ\n3) ลองเปิดเพลงชี้ตะกร้า 5 วิ"
+      }
     ];
-    let lastGenerated = null;
 
-    function switchTab(name) {
-      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
     }
-    function load() {
+
+    function loadItems() {
       const raw = localStorage.getItem(KEY);
-      if (!raw) { localStorage.setItem(KEY, JSON.stringify(defaults)); return [...defaults]; }
+      if (!raw) {
+        localStorage.setItem(KEY, JSON.stringify(defaults));
+        return [...defaults];
+      }
       try { return JSON.parse(raw); } catch { return [...defaults]; }
     }
-    function save(items) { localStorage.setItem(KEY, JSON.stringify(items)); render(); }
-    function addItem() {
-      const name = document.getElementById("pName").value.trim();
-      if (!name) return;
-      const items = load();
+
+    function saveItems(items) {
+      localStorage.setItem(KEY, JSON.stringify(items));
+      renderInventory();
+    }
+
+    function addInventory() {
+      const name = document.getElementById("invName").value.trim();
+      if (!name) { alert("กรุณากรอกชื่อสินค้า"); return; }
+      const items = loadItems();
       items.unshift({
         id: Date.now(),
         name,
-        platform: document.getElementById("pPlatform").value,
+        platform: document.getElementById("invPlatform").value,
+        url: document.getElementById("invUrl").value.trim(),
         status: "ยังไม่ถ่าย",
-        hook: document.getElementById("pHook").value.trim() || "เปิดด้วยปัญหาที่คนอยากแก้",
-        script: document.getElementById("pScript").value.trim() || "1) ปัญหา 3 วิ 2) ใช้งานจริง 7 วิ 3) ผลลัพธ์+ชี้เป้า 5 วิ"
+        script: document.getElementById("invScript").value.trim() || "1) ปัญหา 3 วิ\n2) ใช้งานจริง 7 วิ\n3) สรุป+ชี้เป้า 5 วิ"
       });
-      document.getElementById("pName").value = "";
-      document.getElementById("pHook").value = "";
-      document.getElementById("pScript").value = "";
-      save(items);
+      document.getElementById("invName").value = "";
+      document.getElementById("invUrl").value = "";
+      document.getElementById("invScript").value = "";
+      saveItems(items);
     }
+
     function cycleStatus(id) {
-      const items = load().map(x => {
-        if (x.id !== id) return x;
-        const next = STATUSES[(STATUSES.indexOf(x.status) + 1) % STATUSES.length];
-        return { ...x, status: next };
+      const items = loadItems().map(item => {
+        if (item.id !== id) return item;
+        const next = STATUSES[(STATUSES.indexOf(item.status) + 1) % STATUSES.length];
+        return { ...item, status: next };
       });
-      save(items);
+      saveItems(items);
     }
-    function removeItem(id) { save(load().filter(x => x.id !== id)); }
-    function copyText(text) { navigator.clipboard?.writeText(text); alert("คัดลอกแล้ว"); }
+
+    function deleteItem(id) {
+      if (!confirm("ต้องการลบสินค้านี้ใช่ไหมคะ?")) return;
+      saveItems(loadItems().filter(item => item.id !== id));
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text).then(() => alert("คัดลอกเรียบร้อยแล้วค่ะ"));
+    }
+
+    function renderInventory() {
+      const items = loadItems();
+      const shot = items.filter(x => x.status === "ถ่ายแล้ว").length;
+      const done = items.filter(x => x.status === "ลงคลิปแล้ว").length;
+      document.getElementById("stats").innerHTML = `
+        <div class="stat"><b>${items.length}</b><span>สินค้าทั้งหมด</span></div>
+        <div class="stat"><b>${shot}</b><span>ถ่ายแล้ว</span></div>
+        <div class="stat"><b>${done}</b><span>ลงคลิปแล้ว</span></div>
+      `;
+      document.getElementById("inventoryList").innerHTML = items.map((x, i) => `
+        <div class="item-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong>${i + 1}. ${x.name}</strong>
+            <span class="badge">${x.status}</span>
+          </div>
+          <div class="muted" style="margin:4px 0 8px;">${x.platform}${x.url ? ` • <a href="${x.url}" target="_blank" rel="noopener">ลิงก์สินค้า</a>` : ""}</div>
+          <div class="output-box" style="margin:8px 0;">${x.script}</div>
+          <div class="btn-row">
+            <button class="btn sec sm" onclick="cycleStatus(${x.id})">เปลี่ยนสถานะ</button>
+            <button class="btn sec sm" onclick='copyText(${JSON.stringify(x.script)})'>คัดลอกสคริปต์</button>
+            <button class="btn danger sm" onclick="deleteItem(${x.id})">ลบ</button>
+          </div>
+        </div>
+      `).join("");
+    }
 
     function generateScript() {
-      const name = document.getElementById("sProduct").value.trim() || "สินค้าแนะนำ";
-      const pain = document.getElementById("sPain").value.trim() || "เจอปัญหาเดิมซ้ำๆ";
-      const benefit = document.getElementById("sBenefit").value.trim() || "ใช้งานง่ายและคุ้มค่า";
-      const hook = `${pain} ลองดู ${name} ตัวนี้จบเลย!`;
-      const script = `1) ช็อต 1 (3 วิ): โชว์${pain}\n2) ช็อต 2 (7 วิ): ใช้งานจริง เน้น ${benefit}\n3) ช็อต 3 (5 วิ): โชว์ผลลัพธ์ + ชี้เป้าตะกร้า`;
-      const caption = `${hook} ${benefit} กดดูรายละเอียดและเช็กโปรในตะกร้าได้เลย (รีวิว/แนะนำสินค้า)`;
-      lastGenerated = { name, hook, script, caption };
-      document.getElementById("sOutput").textContent =
-        `Hook: ${hook}\n\n${script}\n\nแคปชัน: ${caption}\nคอมเมนต์ปักหมุด: พิกัด/เช็กราคาอยู่ตรงนี้ค่ะ`;
+      const creator = document.getElementById("creatorName").value.trim();
+      const platform = document.getElementById("creatorPlatform").value;
+      const product = document.getElementById("productName").value.trim();
+      const notes = document.getElementById("sourceNotes").value.trim();
+      if (!product) { alert("กรุณากรอกชื่อสินค้าก่อนนะคะ"); return; }
+
+      const ref = creator ? ` (แกะรอยสไตล์จาก ${creator})` : "";
+      const angle = notes ? notes.slice(0, 100) : `แก้ปัญหาเดิมๆ ได้ไวขึ้นด้วย ${product}`;
+      const result =
+`สินค้า: ${product} [${platform}]${ref}
+
+• ช็อต 1 — Hook (0–3 วิ):
+  เปิดด้วยปัญหาหรือคำถามให้คนหยุดดู เช่น "${angle}..."
+
+• ช็อต 2 — โชว์ของจริง (3–10 วิ):
+  หยิบ ${product} มาใช้งานจริงให้เห็นขนาด วิธีใช้ และจุดเด่นชัดๆ
+
+• ช็อต 3 — สรุป & CTA (10–15 วิ):
+  สรุปความคุ้มค่าใน 1 ประโยค + ชี้เป้า "เช็กราคาและพิกัดที่ตะกร้าได้เลยค่ะ"
+
+แคปชันแนะนำ:
+ใครกำลังมองหา ${product} ตัวนี้ใช้ง่ายและคุ้มมาก กดดูรายละเอียดในตะกร้าได้เลย (แนะนำ/รีวิวสินค้า)`;
+
+      document.getElementById("studioOutput").textContent = result;
+      document.getElementById("studioResultWrap").style.display = "block";
     }
-    function copyStudio() { copyText(document.getElementById("sOutput").textContent); }
-    function saveStudioToList() {
-      if (!lastGenerated) generateScript();
-      const items = load();
+
+    function saveStudioToInventory() {
+      const product = document.getElementById("productName").value.trim();
+      if (!product) { alert("กรุณากรอกชื่อสินค้าก่อนบันทึก"); return; }
+      if (document.getElementById("studioResultWrap").style.display === "none") generateScript();
+      const items = loadItems();
       items.unshift({
         id: Date.now(),
-        name: lastGenerated.name,
-        platform: "Shopee Affiliate",
+        name: product,
+        platform: document.getElementById("creatorPlatform").value,
+        url: document.getElementById("sourceUrl").value.trim(),
         status: "ยังไม่ถ่าย",
-        hook: lastGenerated.hook,
-        script: `${lastGenerated.script}\nแคปชัน: ${lastGenerated.caption}`
+        script: document.getElementById("studioOutput").textContent
       });
-      save(items);
+      saveItems(items);
       switchTab("inventory");
     }
+
+    function buildComic() {
+      const name = document.getElementById("comicProduct").value.trim() || "สินค้าแนะนำ";
+      document.getElementById("comicGrid").innerHTML = `
+        <div class="comic-frame"><strong>เฟรม 1 (ปัญหา):</strong><p class="muted">เจอปัญหาเดิมๆ ก่อนรู้จัก ${name}</p></div>
+        <div class="comic-frame"><strong>เฟรม 2 (ตัวช่วย):</strong><p class="muted">ลองหยิบ ${name} มาใช้งานจริง</p></div>
+        <div class="comic-frame"><strong>เฟรม 3 (ผลลัพธ์):</strong><p class="muted">ชีวิตง่ายขึ้น ชัดเจน ประหยัดเวลา</p></div>
+        <div class="comic-frame"><strong>เฟรม 4 (CTA):</strong><p class="muted">กดดูพิกัดและโปรโมชันที่ตะกร้าได้เลย</p></div>
+      `;
+    }
+
     function exportJson() {
       const blob = new Blob([localStorage.getItem(KEY) || "[]"], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "affiliate-studio-backup.json";
+      a.download = "affiliate-pro-studio-backup.json";
       a.click();
     }
-    function importJson(e) {
-      const file = e.target.files[0];
+
+    function importJson(event) {
+      const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const data = JSON.parse(reader.result);
-          if (Array.isArray(data)) { save(data); alert("นำเข้าข้อมูลเรียบร้อย"); }
-        } catch { alert("ไฟล์ JSON ไม่ถูกต้อง"); }
+          if (Array.isArray(data)) { saveItems(data); alert("นำเข้าข้อมูลเรียบร้อยค่ะ"); }
+        } catch { alert("ไฟล์ JSON ไม่ถูกต้องค่ะ"); }
       };
       reader.readAsText(file);
     }
-    function render() {
-      const items = load();
-      const done = items.filter(x => x.status === "ลงคลิปแล้ว").length;
-      const shot = items.filter(x => x.status === "ถ่ายแล้ว").length;
-      document.getElementById("stats").innerHTML = `
-        <div class="stat"><b>${items.length}</b><span class="muted">ทั้งหมด</span></div>
-        <div class="stat"><b>${shot}</b><span class="muted">ถ่ายแล้ว</span></div>
-        <div class="stat"><b>${done}</b><span class="muted">ลงคลิปแล้ว</span></div>
-      `;
-      document.getElementById("list").innerHTML = items.map((x, i) => `
-        <div class="card">
-          <div class="row" style="justify-content:space-between;">
-            <strong>${i + 1}. ${x.name}</strong>
-            <span class="badge">${x.status || "ยังไม่ถ่าย"}</span>
-          </div>
-          <div class="muted" style="margin:4px 0;">${x.platform || "Shopee Affiliate"}</div>
-          <p style="margin:6px 0;"><strong>Hook:</strong> ${x.hook}</p>
-          <pre>${x.script}</pre>
-          <div class="row">
-            <button class="btn sec" onclick="cycleStatus(${x.id})">เปลี่ยนสถานะ</button>
-            <button class="btn sec" onclick="copyText(${JSON.stringify(`${x.hook}\n${x.script}`)})">คัดลอก</button>
-            <button class="btn danger" onclick="removeItem(${x.id})">ลบ</button>
-          </div>
-        </div>
-      `).join("");
-    }
-    render();
+
+    renderInventory();
   </script>
 </body>
 </html>
