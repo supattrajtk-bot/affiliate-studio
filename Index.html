@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Affiliate Studio</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#ee4d2d" />
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #fff8f5; color: #1f2937; }
+    header { background: #ee4d2d; color: #fff; padding: 16px; }
+    main { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    button { background: #ee4d2d; color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+    input, textarea, select { width: 100%; box-sizing: border-box; margin: 6px 0 10px; padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 style="margin:0;font-size:20px;">Affiliate Studio</h1>
+    <small>คลังสินค้า • สคริปต์ 3 ช็อต • บันทึกในเครื่องฟรี</small>
+  </header>
+  <main>
+    <div class="card">
+      <h3>เพิ่มสินค้าใหม่</h3>
+      <input id="pName" placeholder="ชื่อสินค้า เช่น เครื่องอบผ้าแห้งสนิท" />
+      <input id="pHook" placeholder="คำเปิด 3 วินาทีแรก (Hook)" />
+      <textarea id="pScript" rows="3" placeholder="ช็อต 1-3 สั้นๆ"></textarea>
+      <button onclick="addItem()">บันทึกลงเครื่อง</button>
+    </div>
+    <div id="list"></div>
+  </main>
+  <script>
+    const KEY = "affiliate_studio_items_v1";
+    const defaults = [
+      { name: "เครื่องอบผ้าแห้งสนิท", hook: "หน้าฝนตากผ้าในบ้านทีไรเหม็นอับ ลองเครื่องนี้จบเลย!", script: "1) โชว์ผ้าชื้น 3 วิ 2) เปิดเครื่องทำงาน 7 วิ 3) จับผ้าแห้งฟูชี้ตะกร้า 5 วิ" },
+      { name: "บลูทูธชาร์จ-ฟังเพลงในรถ แบรนด์สีเหลือง", hook: "รถรุ่นเก่าไม่มีบลูทูธ แบตชอบหมด เสียบช่องจุดบุหรี่จบ!", script: "1) โชว์สายรก 3 วิ 2) เสียบตัวสีเหลือง+สายชาร์จ 7 วิ 3) ลองเปิดเพลงชี้ตะกร้า 5 วิ" }
+    ];
+    function load() {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) { localStorage.setItem(KEY, JSON.stringify(defaults)); return defaults; }
+      return JSON.parse(raw);
+    }
+    function render() {
+      const items = load();
+      document.getElementById("list").innerHTML = items.map((x, i) =>
+        `<div class="card"><strong>${i+1}. ${x.name}</strong><p>Hook: ${x.hook}</p><p>${x.script}</p></div>`
+      ).join("");
+    }
+    function addItem() {
+      const name = document.getElementById("pName").value.trim();
+      if (!name) return;
+      const items = load();
+      items.unshift({
+        name,
+        hook: document.getElementById("pHook").value.trim() || "เปิดด้วยปัญหาที่คนอยากแก้",
+        script: document.getElementById("pScript").value.trim() || "ถ่าย 3 ช็อตสั้นๆ รวม 15 วินาที"
+      });
+      localStorage.setItem(KEY, JSON.stringify(items));
+      render();
+    }
+    render();
+  </script>
+</body>
+</html>
