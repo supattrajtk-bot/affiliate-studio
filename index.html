@@ -1,4 +1,192 @@
-<div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-shopee-500 to-orange-400 text-white flex items-center justify-center shadow-md shrink-0">
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Affiliate Pro Studio - ศูนย์บัญชาการนายหน้าออนไลน์ครบวงจร</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Prompt & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        shopee: {
+                            50: '#FFF5F2',
+                            100: '#FFE8E0',
+                            200: '#FFCBB8',
+                            400: '#FF7052',
+                            500: '#EE4D2D',
+                            600: '#D73211',
+                            700: '#B52509',
+                        },
+                        cream: '#FFFBF8',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            background-color: #FFFBF8;
+            color: #1E293B;
+            font-family: 'Prompt', 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #FFF5F2; }
+        ::-webkit-scrollbar-thumb { background: #FFCBB8; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #EE4D2D; }
+        .card-shadow {
+            box-shadow: 0 4px 20px -2px rgba(238, 77, 45, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nav-active {
+            background-color: #EE4D2D;
+            color: #FFFFFF !important;
+            box-shadow: 0 4px 12px rgba(238, 77, 45, 0.28);
+        }
+        .mobile-nav-active {
+            color: #EE4D2D !important;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-8">
+
+    <!-- Toast Notification Container (No alert() used) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2"></div>
+
+    <!-- Custom Confirm Delete Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full card-shadow animate-fade-in">
+            <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mb-4 text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-800 mb-2">ยืนยันการลบรายการ?</h3>
+            <p class="text-sm text-slate-500 mb-6">ข้อมูลสินค้าและสคริปต์นี้จะถูกลบออกจากคลังในเครื่องถาวร ไม่สามารถกู้คืนได้</p>
+            <div class="flex gap-3">
+                <button type="button" id="confirm-cancel-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200 transition">ยกเลิก</button>
+                <button type="button" id="confirm-delete-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-red-500 text-white font-semibold hover:bg-red-600 transition">ลบรายการ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Detail & Script Modal -->
+    <div id="detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col card-shadow animate-fade-in overflow-hidden my-auto">
+            <div class="px-5 py-4 border-b border-shopee-100 bg-shopee-50/80 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="modal-platform-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-shopee-500 text-white">Shopee Affiliate</span>
+                        <span id="modal-status-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700">ยังไม่ถ่าย</span>
+                    </div>
+                    <h3 id="modal-title" class="text-base sm:text-lg font-bold text-slate-800 truncate">ชื่อสินค้า</h3>
+                </div>
+                <button type="button" id="modal-close-btn" class="w-9 h-9 rounded-full bg-white text-slate-500 hover:text-shopee-500 flex items-center justify-center transition shadow-sm shrink-0">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-5 overflow-y-auto flex-1 space-y-3.5"></div>
+            <div class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <label for="modal-status-select" class="text-xs font-semibold text-slate-600">สถานะ:</label>
+                    <select id="modal-status-select" class="text-xs sm:text-sm font-medium bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-shopee-500">
+                        <option value="ยังไม่ถ่าย">ยังไม่ถ่าย</option>
+                        <option value="ถ่ายแล้ว">ถ่ายแล้ว</option>
+                        <option value="ลงคลิปแล้ว">ลงคลิปแล้ว</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="modal-delete-trigger" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-red-500 hover:bg-red-50 transition">
+                        <i class="fa-solid fa-trash-can mr-1"></i>ลบ
+                    </button>
+                    <button type="button" id="modal-copy-all-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-shopee-500 text-white hover:bg-shopee-600 transition shadow-sm">
+                        <i class="fa-regular fa-copy mr-1.5"></i>คัดลอกสคริปต์ทั้งหมด
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add New Product Modal -->
+    <div id="add-product-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-lg w-full card-shadow animate-fade-in overflow-hidden my-auto">
+            <div class="px-5 py-4 border-b border-shopee-100 bg-shopee-50/80 flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-plus text-shopee-500"></i> เพิ่มสินค้าใหม่เข้าคลัง
+                </h3>
+                <button type="button" id="close-add-modal-btn" class="w-8 h-8 rounded-full bg-white text-slate-500 hover:text-shopee-500 flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="add-product-form" class="p-5 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อสินค้า <span class="text-shopee-500">*</span></label>
+                    <input type="text" id="new-prod-name" required placeholder="เช่น กล่องจัดระเบียบโต๊ะทำงาน" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">แพลตฟอร์ม</label>
+                        <select id="new-prod-platform" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
+                            <option value="Shopee Affiliate">Shopee Affiliate</option>
+                            <option value="Thaimart Affiliate">Thaimart Affiliate</option>
+                            <option value="TikTok Shop">TikTok Shop</option>
+                            <option value="Facebook Reels">Facebook Reels</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">สถานะ</label>
+                        <select id="new-prod-status" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
+                            <option value="ยังไม่ถ่าย">ยังไม่ถ่าย</option>
+                            <option value="ถ่ายแล้ว">ถ่ายแล้ว</option>
+                            <option value="ลงคลิปแล้ว">ลงคลิปแล้ว</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Hook 3 วินาทีแรก (จุดเปิดคลิป)</label>
+                    <input type="text" id="new-prod-hook" placeholder="เปิดด้วยปัญหาหรือความคุ้ม..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">สคริปต์ย่อ / จุดเด่น (3 ช็อต 15 วิ)</label>
+                    <textarea id="new-prod-script" rows="3" placeholder="ช็อต 1: ... ช็อต 2: ... ช็อต 3: ..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30 resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">แคปชันป้ายยา & แฮชแท็ก</label>
+                    <textarea id="new-prod-caption" rows="2" placeholder="แคปชันสั้นๆ พร้อมแฮชแท็ก..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30 resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">คอมเมนต์ปักหมุด (แปะลิงก์)</label>
+                    <input type="text" id="new-prod-pinned" placeholder="พิกัดร้านนี้เลยค่ะ..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
+                </div>
+                <div class="pt-2 flex gap-2">
+                    <button type="button" id="cancel-add-modal-btn" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold hover:bg-slate-200 transition">ยกเลิก</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-shopee-500 text-white text-sm font-semibold hover:bg-shopee-600 transition shadow-sm">บันทึกลงคลัง</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-shopee-100 sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-shopee-500 to-orange-400 text-white flex items-center justify-center shadow-md shrink-0">
                     <i class="fa-solid fa-bag-shopping text-lg"></i>
                 </div>
                 <div>
@@ -7,28 +195,28 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-medium px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                    <span>บันทึกในเครื่องฟรี</span>
+                    <span>ออฟไลน์ 100%</span>
                 </span>
             </div>
         </div>
         <!-- Desktop Top Tabs -->
         <div class="hidden md:block border-t border-slate-100 bg-white">
             <div class="max-w-5xl mx-auto px-4 py-2 grid grid-cols-4 gap-2">
-                <button data-tab="inventory" class="tab-btn py-2 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 nav-active">
+                <button type="button" data-tab="inventory" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 nav-active">
                     <i class="fa-solid fa-id-card-clip"></i>
                     <span>หาตัวตน & คลังสินค้า</span>
                 </button>
-                <button data-tab="studio" class="tab-btn py-2 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-shopee-50 hover:text-shopee-600 transition flex items-center justify-center gap-2">
+                <button type="button" data-tab="studio" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-shopee-50 hover:text-shopee-600 transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                     <span>สตูดิโอแกะรอย & สคริปต์</span>
                 </button>
-                <button data-tab="cartoon" class="tab-btn py-2 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-shopee-50 hover:text-shopee-600 transition flex items-center justify-center gap-2">
+                <button type="button" data-tab="cartoon" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-shopee-50 hover:text-shopee-600 transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-film"></i>
                     <span>การ์ตูน & ใบงาน</span>
                 </button>
-                <button data-tab="pwa" class="tab-btn py-2 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-shopee-50 hover:text-shopee-600 transition flex items-center justify-center gap-2">
+                <button type="button" data-tab="pwa" class="tab-btn py-2.5 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-shopee-50 hover:text-shopee-600 transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-mobile-screen-button"></i>
                     <span>ติดตั้ง PWA & กฎหมาย/ภาษี</span>
                 </button>
@@ -40,10 +228,9 @@
     <main class="max-w-5xl mx-auto w-full px-4 py-5 flex-1 space-y-5">
 
         <!-- ========================================================== -->
-        <!-- TAB 1: หาตัวตน & คลังสินค้า (BRAND VOICE & INVENTORY)         -->
+        <!-- TAB 1: หาตัวตน & คลังสินค้า                                -->
         <!-- ========================================================== -->
         <section id="view-inventory" class="space-y-5 animate-fade-in">
-            
             <!-- Stats Cards -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div class="bg-white rounded-2xl p-4 card-shadow border border-shopee-100/70">
@@ -85,7 +272,7 @@
                         </div>
                         <div>
                             <h2 class="text-sm sm:text-base font-bold text-slate-800">แบบวิเคราะห์ตัวตน (Brand Voice & Positioning)</h2>
-                            <p class="text-xs text-slate-500">กรอกข้อมูลเพื่อหาสไตล์การป้ายยาที่ใช่สำหรับคุณ</p>
+                            <p class="text-xs text-slate-500">กรอกข้อมูลเพื่อสรุปแนวทางการป้ายยาที่ใช่สำหรับคุณ (ทำงานในเครื่องทันที)</p>
                         </div>
                     </div>
                 </div>
@@ -109,11 +296,13 @@
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">
-                    <button id="bv-generate-btn" class="px-5 py-2.5 rounded-xl bg-shopee-500 hover:bg-shopee-600 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                    <button type="button" id="bv-generate-btn" class="px-5 py-2.5 rounded-xl bg-shopee-500 hover:bg-shopee-600 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
-                        <span>ให้ AI สรุปคาแรกเตอร์ & แนวทางสื่อสาร</span>
+                        <span>สรุปคาแรกเตอร์ & แนวทางสื่อสาร</span>
                     </button>
-                    <span id="bv-loading" class="hidden text-xs text-shopee-600 font-medium"><i class="fa-solid fa-spinner fa-spin mr-1"></i>กำลังวิเคราะห์ตัวตน...</span>
+                    <button type="button" id="bv-copy-btn" class="hidden px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                        <i class="fa-regular fa-copy mr-1"></i>คัดลอก
+                    </button>
                 </div>
                 <div id="bv-result-box" class="hidden p-4 rounded-2xl bg-cream border border-shopee-200 text-sm text-slate-700 whitespace-pre-line leading-relaxed"></div>
             </div>
@@ -121,24 +310,22 @@
             <!-- Inventory List Header -->
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-1.5">
-                    <button data-filter="all" class="inv-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-shopee-500 text-white transition">ทั้งหมด</button>
-                    <button data-filter="ยังไม่ถ่าย" class="inv-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-shopee-50 transition">📝 ยังไม่ถ่าย</button>
-                    <button data-filter="ถ่ายแล้ว" class="inv-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-shopee-50 transition">🎬 ถ่ายแล้ว</button>
-                    <button data-filter="ลงคลิปแล้ว" class="inv-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-shopee-50 transition">🚀 ลงคลิปแล้ว</button>
+                    <button type="button" data-filter="all" class="inv-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-shopee-500 text-white transition">ทั้งหมด</button>
+                    <button type="button" data-filter="ยังไม่ถ่าย" class="inv-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-shopee-50 transition">ยังไม่ถ่าย</button>
+                    <button type="button" data-filter="ถ่ายแล้ว" class="inv-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-shopee-50 transition">ถ่ายแล้ว</button>
+                    <button type="button" data-filter="ลงคลิปแล้ว" class="inv-filter px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-shopee-50 transition">ลงคลิปแล้ว</button>
                 </div>
-                <button id="open-add-modal-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                <button type="button" id="open-add-modal-btn" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
                     <i class="fa-solid fa-plus"></i> เพิ่มสินค้าใหม่
                 </button>
             </div>
 
             <!-- Products Grid -->
-            <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Populated dynamically -->
-            </div>
+            <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </section>
 
         <!-- ========================================================== -->
-        <!-- TAB 2: สตูดิโอแกะรอย & สคริปต์ (AI BENCHMARK STUDIO)       -->
+        <!-- TAB 2: สตูดิโอแกะรอย & สคริปต์ (OFFLINE TEMPLATE ENGINE)    -->
         <!-- ========================================================== -->
         <section id="view-studio" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start animate-fade-in">
             <!-- Left Form -->
@@ -149,20 +336,22 @@
                     </div>
                     <div>
                         <h2 class="text-base font-bold text-slate-800">แกะรอยครีเอเตอร์ขายดี</h2>
-                        <p class="text-xs text-slate-500">วางข้อมูลหรือแนบรูปภาพ ให้ AI แตกสูตรสคริปต์ 15 วิ</p>
+                        <p class="text-xs text-slate-500">สร้างสคริปต์ 15 วิ & คำคมป้ายยาทันที (ไม่ใช้ API Key)</p>
                     </div>
                 </div>
                 <form id="studio-form" class="space-y-3.5">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อครีเอเตอร์ที่ไปส่องมา</label>
-                            <input type="text" id="st-creator" placeholder="เช่น ครูกวางฉ่อง, คุณแอ๊ป" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
+                            <input type="text" id="st-creator" placeholder="เช่น ครูกวางฉ่อง, คลิปไวรัล" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">แพลตฟอร์ม</label>
                             <select id="st-platform" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
                                 <option value="Shopee Affiliate">Shopee Affiliate</option>
                                 <option value="Thaimart Affiliate">Thaimart Affiliate</option>
+                                <option value="TikTok Shop">TikTok Shop</option>
+                                <option value="Facebook Reels">Facebook Reels</option>
                             </select>
                         </div>
                     </div>
@@ -170,79 +359,83 @@
                         <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อสินค้า <span class="text-shopee-500">*</span></label>
                         <input type="text" id="st-product" required placeholder="เช่น พัดลมพกพาชาร์จ USB" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ปัญหาที่ลูกค้าเจอ (Pain Point)</label>
+                            <input type="text" id="st-pain" placeholder="เช่น อากาศร้อน ผ้าเหม็นอับ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">จุดเด่น / ความคุ้ม</label>
+                            <input type="text" id="st-benefit" placeholder="เช่น ลมแรง แบตอึด ราคาหลักร้อย" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">สูตรสคริปต์ป้ายยา (4 สูตรสำเร็จ)</label>
+                        <select id="st-formula" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
+                            <option value="pain_solve">สูตร 1: ขยี้ปัญหา → โชว์ทางรอด → ชี้ตะกร้า (ขายดีสุด)</option>
+                            <option value="secret_share">สูตร 2: รู้งี้ซื้อตั้งนานแล้ว → รีวิวจริงไม่อวย → ปักพิกัด</option>
+                            <option value="compare_value">สูตร 3: เทียบความคุ้มหลักสิบ/หลักร้อย → ทดสอบให้ดู → รีบกด</option>
+                            <option value="unbox_real">สูตร 4: แกะกล่องใช้งานจริง 15 วิ → บอกข้อดี → ชี้เป้า</option>
+                        </select>
+                    </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">ลิงก์ต้นฉบับ (URL)</label>
                         <input type="url" id="st-url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">แคปชัน / บทพูด / คอมเมนต์ที่ไปส่องมา</label>
-                        <textarea id="st-notes" rows="4" placeholder="วางข้อความแคปชัน สรุป 3 วิแรก หรือคำถามที่คนคอมเมนต์บ่อย..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30 resize-none"></textarea>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">โน้ตเพิ่มเติม / คำถามจากคอมเมนต์</label>
+                        <textarea id="st-notes" rows="3" placeholder="เช่น โปรส่งฟรี คูปองลด หรือข้อควรระวัง..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-shopee-500/30 resize-none"></textarea>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">อัปโหลดรูปภาพสินค้า / แคปหน้าจอ (ไม่บังคับ)</label>
-                        <div class="relative border-2 border-dashed border-shopee-200 hover:border-shopee-500 bg-shopee-50/40 rounded-2xl p-4 text-center transition cursor-pointer">
-                            <input type="file" id="st-image" accept="image/*" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-                            <div id="st-upload-placeholder" class="space-y-1">
-                                <i class="fa-regular fa-image text-2xl text-shopee-500"></i>
-                                <p class="text-xs font-medium text-slate-700">แตะเพื่อเลือกรูปภาพ (AI อ่านข้อความในภาพได้)</p>
-                            </div>
-                            <div id="st-preview-wrap" class="hidden relative inline-block">
-                                <img id="st-preview-img" src="" alt="Preview" class="max-h-36 rounded-xl shadow-sm mx-auto object-contain">
-                                <button type="button" id="st-remove-img" class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-800 text-white hover:bg-red-500 flex items-center justify-center text-xs shadow">
-                                    <i class="fa-solid fa-xmark"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <button type="submit" id="st-analyze-btn" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-shopee-500 to-orange-500 hover:from-shopee-600 hover:to-orange-600 text-white font-bold text-sm shadow-lg shadow-orange-200 transition flex items-center justify-center gap-2">
+                    <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-shopee-500 to-orange-500 hover:from-shopee-600 hover:to-orange-600 text-white font-bold text-sm shadow-lg shadow-orange-200 transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-wand-magic-sparkles"></i>
                         <span>วิเคราะห์โครงสร้าง & สร้างสคริปต์ 15 วิ</span>
                     </button>
                 </form>
             </div>
 
-            <!-- Right AI Result -->
+            <!-- Right Result -->
             <div class="lg:col-span-6 space-y-4">
                 <div id="st-empty" class="bg-white rounded-3xl p-8 card-shadow border border-dashed border-shopee-200 text-center space-y-2.5">
                     <div class="w-14 h-14 mx-auto rounded-2xl bg-shopee-50 text-shopee-500 flex items-center justify-center text-2xl">
-                        <i class="fa-solid fa-robot"></i>
+                        <i class="fa-solid fa-bolt"></i>
                     </div>
-                    <h3 class="text-base font-bold text-slate-800">พร้อมช่วยแกะสูตรและเขียนสคริปต์</h3>
-                    <p class="text-xs sm:text-sm text-slate-500">กรอกข้อมูลด้านซ้าย แล้วกดปุ่มสีส้ม AI จะสร้าง Hook 3 วิแรก, สคริปต์ 3 ช็อต, พาดหัว, แคปชัน และคอมเมนต์ปักหมุดให้ทันที</p>
-                </div>
-
-                <div id="st-loading" class="hidden bg-white rounded-3xl p-8 card-shadow text-center space-y-3">
-                    <div class="w-12 h-12 mx-auto rounded-full border-4 border-shopee-100 border-t-shopee-500 animate-spin"></div>
-                    <p class="text-sm font-bold text-slate-700">AI กำลังวิเคราะห์และเขียนสคริปต์ให้คุณ...</p>
+                    <h3 class="text-base font-bold text-slate-800">พร้อมสร้างสคริปต์ทันทีในเครื่อง</h3>
+                    <p class="text-xs sm:text-sm text-slate-500">กรอกชื่อสินค้าด้านซ้าย แล้วกดปุ่มสีส้ม ระบบจะสร้างโครงสร้างการขาย, Hook 3 สไตล์, สคริปต์ 3 ช็อต, พาดหัว, แคปชัน และคอมเมนต์ปักหมุดให้ทันที</p>
                 </div>
 
                 <div id="st-result" class="hidden space-y-3.5 animate-fade-in">
                     <div class="bg-white rounded-2xl px-4 py-3 card-shadow border border-emerald-100 flex flex-wrap items-center justify-between gap-2">
                         <span class="text-sm font-semibold text-emerald-700"><i class="fa-solid fa-circle-check text-emerald-500 mr-1.5"></i>สร้างสคริปต์สำเร็จ!</span>
-                        <button id="st-save-btn" class="px-4 py-2 rounded-xl bg-shopee-500 hover:bg-shopee-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-floppy-disk"></i> บันทึกลงคลังสินค้า
-                        </button>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" id="st-shuffle-btn" class="px-3.5 py-2 rounded-xl bg-shopee-50 hover:bg-shopee-100 text-shopee-600 text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-shuffle"></i> สุ่มคำคมป้ายยาชุดใหม่
+                            </button>
+                            <button type="button" id="st-save-btn" class="px-4 py-2 rounded-xl bg-shopee-500 hover:bg-shopee-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-floppy-disk"></i> บันทึกลงคลังสินค้า
+                            </button>
+                        </div>
                     </div>
 
                     <div class="bg-white rounded-2xl p-4 card-shadow border border-shopee-100 space-y-1.5">
                         <div class="flex justify-between items-center">
-                            <h4 class="text-xs font-bold text-shopee-600">🔥 โครงสร้างการขาย / จุดที่ทำให้ปัง</h4>
+                            <h4 class="text-xs font-bold text-shopee-600">โครงสร้างการขาย / จุดที่ทำให้ปัง</h4>
+                            <button type="button" onclick="copyEl('res-analysis')" class="text-[11px] font-semibold text-shopee-500 hover:underline">คัดลอก</button>
                         </div>
                         <p id="res-analysis" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
                     </div>
 
                     <div class="bg-white rounded-2xl p-4 card-shadow border border-amber-100 space-y-1.5">
                         <div class="flex justify-between items-center">
-                            <h4 class="text-xs font-bold text-amber-700">⚡ Hook 3 วินาทีแรก (เปิดคลิปหยุดนิ้ว)</h4>
-                            <button onclick="copyEl('res-hook')" class="text-[11px] font-semibold text-shopee-500 hover:underline">คัดลอก</button>
+                            <h4 class="text-xs font-bold text-amber-700">Hook 3 วินาทีแรก (เลือกใช้ได้ 3 สไตล์)</h4>
+                            <button type="button" onclick="copyEl('res-hook')" class="text-[11px] font-semibold text-shopee-500 hover:underline">คัดลอก</button>
                         </div>
-                        <p id="res-hook" class="text-sm font-semibold text-slate-800"></p>
+                        <p id="res-hook" class="text-sm font-medium text-slate-800 whitespace-pre-line leading-relaxed"></p>
                     </div>
 
                     <div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100 space-y-2">
                         <div class="flex justify-between items-center">
-                            <h4 class="text-xs font-bold text-slate-800">🎬 สคริปต์ 3 ช็อต (15 วินาที)</h4>
-                            <button onclick="copyEl('res-script')" class="text-[11px] font-semibold text-shopee-500 hover:underline">คัดลอก</button>
+                            <h4 class="text-xs font-bold text-slate-800">สคริปต์ 3 ช็อต (15 วินาที)</h4>
+                            <button type="button" onclick="copyEl('res-script')" class="text-[11px] font-semibold text-shopee-500 hover:underline">คัดลอก</button>
                         </div>
                         <p id="res-script" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed"></p>
                     </div>
@@ -251,21 +444,21 @@
                         <div>
                             <div class="flex justify-between items-center mb-1">
                                 <span class="text-xs font-bold text-slate-600">พาดหัวบนจอ (Text Overlay)</span>
-                                <button onclick="copyEl('res-overlay')" class="text-[11px] font-semibold text-shopee-500 hover:underline">คัดลอก</button>
+                                <button type="button" onclick="copyEl('res-overlay')" class="text-[11px] font-semibold text-shopee-500 hover:underline">คัดลอก</button>
                             </div>
                             <div id="res-overlay" class="p-2.5 rounded-xl bg-slate-800 text-white text-sm font-semibold text-center"></div>
                         </div>
                         <div>
                             <div class="flex justify-between items-center mb-1">
                                 <span class="text-xs font-bold text-slate-600">แคปชันป้ายยา</span>
-                                <button onclick="copyEl('res-caption')" class="text-[11px] font-semibold text-shopee-500 hover:underline">คัดลอก</button>
+                                <button type="button" onclick="copyEl('res-caption')" class="text-[11px] font-semibold text-shopee-500 hover:underline">คัดลอก</button>
                             </div>
                             <div id="res-caption" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 whitespace-pre-line"></div>
                         </div>
                         <div>
                             <div class="flex justify-between items-center mb-1">
                                 <span class="text-xs font-bold text-slate-600">คอมเมนต์ปักหมุด</span>
-                                <button onclick="copyEl('res-pinned')" class="text-[11px] font-semibold text-shopee-500 hover:underline">คัดลอก</button>
+                                <button type="button" onclick="copyEl('res-pinned')" class="text-[11px] font-semibold text-shopee-500 hover:underline">คัดลอก</button>
                             </div>
                             <div id="res-pinned" class="p-2.5 rounded-xl bg-shopee-50 border border-shopee-200 text-sm text-slate-700"></div>
                         </div>
@@ -275,7 +468,7 @@
         </section>
 
         <!-- ========================================================== -->
-        <!-- TAB 3: การ์ตูน & ใบงาน (CARTOON SHORTS & THAIMART/WEB PLAN)  -->
+        <!-- TAB 3: การ์ตูน & ใบงาน                                      -->
         <!-- ========================================================== -->
         <section id="view-cartoon" class="hidden space-y-5 animate-fade-in">
             <!-- Cartoon Generator -->
@@ -285,24 +478,21 @@
                         <i class="fa-solid fa-clapperboard"></i>
                     </div>
                     <div>
-                        <h2 class="text-base font-bold text-slate-800">สร้างพล็อตการ์ตูนสั้น YouTube Shorts / Reels</h2>
-                        <p class="text-xs text-slate-500">ป้อนหัวข้อหรือสินค้า ให้ AI คิดเรื่องย่อ บทพูด และคำบรรยายภาพทีละเฟรม (4–5 เฟรม)</p>
+                        <h2 class="text-base font-bold text-slate-800">สร้างพล็อตการ์ตูนสั้น 4 เฟรม (YouTube Shorts / Reels)</h2>
+                        <p class="text-xs text-slate-500">ป้อนหัวข้อหรือสินค้า ระบบแตกเรื่องย่อ ภาพบรรยาย และบทพูด 4 เฟรมให้ทันที</p>
                     </div>
                 </div>
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <input type="text" id="ct-topic" placeholder="เช่น แมวอ้วนบ่นเรื่องผ้าเหม็นอับหน้าฝน / แม่บ้านป้ายยาเครื่องอบผ้า" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/30">
-                    <button id="ct-generate-btn" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold shadow-sm transition shrink-0 flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> คิดพล็อต & เฟรม
+                    <input type="text" id="ct-topic" placeholder="เช่น แมวอ้วนบ่นเรื่องผ้าเหม็นอับหน้าฝน / เครื่องอบผ้าแห้งสนิท" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/30">
+                    <button type="button" id="ct-generate-btn" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-semibold shadow-sm transition shrink-0 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> คิดพล็อต & 4 เฟรม
                     </button>
                 </div>
-                <div id="ct-loading" class="hidden text-center py-6 text-sm text-purple-600 font-medium">
-                    <i class="fa-solid fa-spinner fa-spin mr-2"></i>กำลังแต่งเรื่องและออกแบบเฟรมการ์ตูน...
-                </div>
-                <div id="ct-result" class="hidden space-y-3 pt-2">
+                <div id="ct-result" class="hidden space-y-3 pt-2 animate-fade-in">
                     <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-100">
-                        <div class="flex justify-between items-center mb-1">
+                        <div class="flex justify-between items-center gap-2 mb-1">
                             <h3 id="ct-title" class="text-sm font-bold text-purple-900"></h3>
-                            <button onclick="copyEl('ct-full-copy')" class="text-xs font-semibold text-purple-600 hover:underline">คัดลอกทั้งหมด</button>
+                            <button type="button" onclick="copyEl('ct-full-copy')" class="text-xs font-semibold text-purple-600 hover:underline shrink-0">คัดลอกทั้งหมด</button>
                         </div>
                         <p id="ct-summary" class="text-xs sm:text-sm text-purple-800"></p>
                     </div>
@@ -319,17 +509,15 @@
                     </div>
                     <div>
                         <h2 class="text-base font-bold text-slate-800">ใบงาน & แผนทำเว็บขายของ / Thaimart Affiliate</h2>
-                        <p class="text-xs text-slate-500">เช็กลิสต์ที่กดติ๊กได้จริงและบันทึกสถานะไว้ในเครื่องอัตโนมัติ</p>
+                        <p class="text-xs text-slate-500">เช็กลิสต์ 6 ข้อที่กดติ๊กได้จริงและบันทึกไว้ในเครื่องอัตโนมัติ</p>
                     </div>
                 </div>
-                <div id="worksheet-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    <!-- Populated dynamically -->
-                </div>
+                <div id="worksheet-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
             </div>
         </section>
 
         <!-- ========================================================== -->
-        <!-- TAB 4: ติดตั้ง PWA & กฎหมาย/ภาษี (PWA, BACKUP, LEGAL)       -->
+        <!-- TAB 4: ติดตั้ง PWA & กฎหมาย/ภาษี                           -->
         <!-- ========================================================== -->
         <section id="view-pwa" class="hidden space-y-5 animate-fade-in">
             <!-- Backup & Restore -->
@@ -340,11 +528,11 @@
                     </div>
                     <div>
                         <h2 class="text-base font-bold text-slate-800">สำรอง & กู้คืนข้อมูลคลังสินค้า (JSON)</h2>
-                        <p class="text-xs text-slate-500">เก็บไฟล์ไว้ส่งต่อเข้ามือถือหรือคอมพิวเตอร์เครื่องอื่นได้ฟรี</p>
+                        <p class="text-xs text-slate-500">เก็บไฟล์ไว้ย้ายเข้ามือถือหรือคอมพิวเตอร์เครื่องอื่นได้ฟรี</p>
                     </div>
                 </div>
                 <div class="flex flex-wrap gap-3">
-                    <button id="export-json-btn" class="px-5 py-2.5 rounded-xl bg-shopee-500 hover:bg-shopee-600 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                    <button type="button" id="export-json-btn" class="px-5 py-2.5 rounded-xl bg-shopee-500 hover:bg-shopee-600 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
                         <i class="fa-solid fa-download"></i> ส่งออกข้อมูล (Export JSON)
                     </button>
                     <label class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2 cursor-pointer">
@@ -361,7 +549,7 @@
                         <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
                             <i class="fa-solid fa-file-code text-shopee-500"></i> ไฟล์ manifest.json (PWA)
                         </h3>
-                        <button id="download-manifest-btn" class="px-3 py-1.5 rounded-lg bg-shopee-50 text-shopee-600 text-xs font-semibold hover:bg-shopee-100 transition">
+                        <button type="button" id="download-manifest-btn" class="px-3 py-1.5 rounded-lg bg-shopee-50 text-shopee-600 text-xs font-semibold hover:bg-shopee-100 transition">
                             <i class="fa-solid fa-download mr-1"></i>ดาวน์โหลด
                         </button>
                     </div>
@@ -376,7 +564,7 @@
                         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
                             <p class="font-bold text-slate-800 mb-1"><i class="fa-brands fa-apple mr-1.5"></i>iPhone / iPad (Safari)</p>
                             <ol class="list-decimal list-inside space-y-1">
-                                <li>เปิดเว็บแอปนี้ผ่านเบราว์เซอร์ <b>Safari</b></li>
+                                <li>เปิดไฟล์นี้ผ่านเบราว์เซอร์ <b>Safari</b></li>
                                 <li>แตะปุ่ม <b>แชร์ (Share)</b> ด้านล่างหน้าจอ</li>
                                 <li>เลือก <b>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</b></li>
                                 <li>ตั้งชื่อ <b>Affiliate Studio</b> แล้วกด <b>เพิ่ม (Add)</b></li>
@@ -385,7 +573,7 @@
                         <div class="p-3 rounded-2xl bg-slate-50 border border-slate-100">
                             <p class="font-bold text-slate-800 mb-1"><i class="fa-brands fa-android text-emerald-600 mr-1.5"></i>Android (Chrome)</p>
                             <ol class="list-decimal list-inside space-y-1">
-                                <li>เปิดเว็บแอปนี้ผ่านเบราว์เซอร์ <b>Chrome</b></li>
+                                <li>เปิดไฟล์นี้ผ่านเบราว์เซอร์ <b>Chrome</b></li>
                                 <li>แตะเมนู <b>จุดสามจุด (⋮)</b> มุมขวาบน</li>
                                 <li>เลือก <b>เพิ่มลงในหน้าจอหลัก (Add to Home screen)</b></li>
                                 <li>กด <b>เพิ่ม (Add)</b> ไอคอนจะแสดงบนหน้าจอมือถือทันที</li>
@@ -406,725 +594,804 @@
                         <p class="text-xs text-slate-500">ทำอาชีพเสริมอย่างโปร่งใส ปลอดภัย สบายใจระยะยาว</p>
                     </div>
                 </div>
-                <div id="legal-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    <!-- Populated dynamically -->
-                </div>
+                <div id="legal-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
             </div>
         </section>
 
     </main>
 
     <!-- Mobile Bottom Navigation Bar -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-shopee-100 z-30 px-2 py-1.5 grid grid-cols-4 gap-1 shadow-[0_-4px_15px_rgba(0,0,0,0.04)]">
-        <button data-tab="inventory" class="tab-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] gap-1 mobile-nav-active">
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-shopee-100 z-30 px-2 py-1.5 grid grid-cols-4 gap-1 shadow-[0_-4px_15px_rgba(0,0,0,0.05)]">
+        <button type="button" data-tab="inventory" class="tab-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] gap-1 mobile-nav-active">
             <i class="fa-solid fa-id-card-clip text-base"></i>
             <span>คลังสินค้า</span>
         </button>
-        <button data-tab="studio" class="tab-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] gap-1 text-slate-500">
+        <button type="button" data-tab="studio" class="tab-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] gap-1 text-slate-500">
             <i class="fa-solid fa-wand-magic-sparkles text-base"></i>
             <span>สตูดิโอ</span>
         </button>
-        <button data-tab="cartoon" class="tab-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] gap-1 text-slate-500">
+        <button type="button" data-tab="cartoon" class="tab-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] gap-1 text-slate-500">
             <i class="fa-solid fa-film text-base"></i>
             <span>การ์ตูน/ใบงาน</span>
         </button>
-        <button data-tab="pwa" class="tab-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] gap-1 text-slate-500">
+        <button type="button" data-tab="pwa" class="tab-btn-mobile flex flex-col items-center justify-center py-1 rounded-xl text-[10px] gap-1 text-slate-500">
             <i class="fa-solid fa-mobile-screen-button text-base"></i>
             <span>PWA/ภาษี</span>
         </button>
     </nav>
 
     <script>
-        // ==========================================
-        // 1. STORAGE KEYS & INITIAL DEFAULT DATA
-        // ==========================================
-        const STORAGE_KEY_PRODUCTS = 'affiliate_pro_products_v1';
-        const STORAGE_KEY_BRAND = 'affiliate_pro_brand_v1';
-        const STORAGE_KEY_CHECKS = 'affiliate_pro_checks_v1';
+        (function () {
+            "use strict";
 
-        const DEFAULT_PRODUCTS = [
-            {
-                id: 'prod-seed-1',
-                name: 'เครื่องอบผ้าแห้งสนิท',
-                platform: 'Shopee Affiliate',
-                status: 'ยังไม่ถ่าย',
-                hook: 'หน้าฝนหรือตากผ้าในบ้านทีไร ผ้าเหม็นอับไม่แห้งสักที ลองเครื่องนี้จบเลย!',
-                script: 'ช็อต 1 (0–3 วิ): โชว์ผ้าชื้น/ปัญหาผ้าเหม็นอับตอนตากในห้อง\nช็อต 2 (4–10 วิ): ใส่ผ้าเข้าเครื่องอบ กดเปิดให้เห็นลมร้อนและการทำงานจริง (ข้อดีคือไม่ต้องง้อแดด ประหยัดเวลา)\nช็อต 3 (11–15 วิ): หยิบผ้าที่แห้งฟูมาจับให้ดู พร้อมชี้เป้าตะกร้าส้มซ้ายล่าง',
-                overlay: 'หน้าฝนไม่ต้องง้อแดด! ผ้าแห้งหอมจบในเครื่องเดียว',
-                caption: 'ใครเบื่อปัญหาผ้าเหม็นอับ ตากในห้องกี่วันก็ไม่แห้งสักที แนะนำเครื่องอบผ้าตัวนี้เลยค่ะ ใช้งานง่าย จบปัญหาหน้าฝนได้จริง #เครื่องอบผ้า #ของใช้ในบ้าน #ป้ายยาช้อปปี้ #ShopeeAffiliate',
-                pinned: 'พิกัดเครื่องอบผ้าแห้งสนิท กดเช็กราคาและโค้ดส่งฟรีที่ตะกร้าส้มหน้าช่อง/ลิงก์นี้ได้เลยค่ะ 🧡',
-                createdAt: Date.now()
-            },
-            {
-                id: 'prod-seed-2',
-                name: 'บลูทูธชาร์จ-ฟังเพลงในรถ แบรนด์สีเหลือง',
-                platform: 'Shopee Affiliate',
-                status: 'ยังไม่ถ่าย',
-                hook: 'รถรุ่นเก่าไม่มีบลูทูธ แบตมือถือก็ชอบหมดกลางทาง ตัวนี้เสียบช่องจุดบุหรี่จบ 2 ใน 1!',
-                script: 'ช็อต 1 (0–3 วิ): โชว์คอนโซลรถรุ่นเก่าที่ไม่มีบลูทูธหรือสายชาร์จรกๆ\nช็อต 2 (4–10 วิ): เสียบตัวชาร์จแบรนด์สีเหลืองเข้าช่องจุดบุหรี่ โชว์หน้าจอขึ้นตัวเลขและเสียบสายชาร์จมือถือให้ดู\nช็อต 3 (11–15 วิ): เปิดเพลงฟังเสียงในรถจริง พร้อมชี้เป้าตะกร้าส้มซ้ายล่าง',
-                overlay: 'รถเก่าก็มีบลูทูธได้! ชาร์จไว + ฟังเพลง จบ 2 ใน 1',
-                caption: 'มีติดรถไว้ชีวิตง่ายขึ้นเยอะมากค่ะ เสียบช่องจุดบุหรี่เชื่อมต่อบลูทูธเปิดเพลงได้ทันที แถมชาร์จมือถือได้พร้อมกันด้วย คุ้มสุดๆ #อุปกรณ์ในรถ #บลูทูธในรถ #ป้ายยาช้อปปี้ #ShopeeAffiliate',
-                pinned: 'พิกัดบลูทูธชาร์จในรถแบรนด์สีเหลือง กดดูโปรโมชันที่ตะกร้าส้มได้เลยค่ะ 💛🧡',
-                createdAt: Date.now() - 1000
-            }
-        ];
+            // ==========================================
+            // 1. STORAGE KEYS & DEFAULT DATA
+            // ==========================================
+            const STORAGE_KEY_PRODUCTS = "affiliate_pro_products_v2";
+            const STORAGE_KEY_BRAND = "affiliate_pro_brand_v2";
+            const STORAGE_KEY_CHECKS = "affiliate_pro_checks_v2";
 
-        const WORKSHEET_ITEMS = [
-            { id: 'ws-1', label: 'กำหนดหมวดหมู่สินค้าหลัก (เช่น ของใช้ในบ้าน / อุปกรณ์ในรถ)' },
-            { id: 'ws-2', label: 'สมัครและยืนยันบัญชี Thaimart Affiliate เรียบร้อย' },
-            { id: 'ws-3', label: 'คัดเลือกสินค้าขายดี 5–10 ชิ้นที่คะแนนรีวิว 4.8+ และค่าคอมคุ้ม' },
-            { id: 'ws-4', label: 'ออกแบบเทมเพลตใบงาน/ลิงก์รวมสินค้า (Bio Link / หน้าเว็บขายของ)' },
-            { id: 'ws-5', label: 'วางตารางทำคลิปสั้นวันละ 1 คลิปหลังเลิกงาน (15–20 นาที)' },
-            { id: 'ws-6', label: 'จดบันทึกคำถามจากคอมเมนต์ลูกค้าเพื่อทำคลิปต่อไป' }
-        ];
-
-        const LEGAL_ITEMS = [
-            { id: 'lg-1', label: 'ระบุสถานะผู้แนะนำ/รีวิวให้ชัดเจน โปร่งใส ไม่หลอกลวงว่าเป็นผู้ใช้จริงหากไม่ได้ใช้' },
-            { id: 'lg-2', label: 'ไม่ใช้คำโฆษณาเกินจริง หรืออ้างสรรพคุณทางการแพทย์ที่ไม่มีหลักฐาน' },
-            { id: 'lg-3', label: 'ใช้รูปภาพ วิดีโอ และเสียงเพลงที่มีลิขสิทธิ์ถูกต้องหรือถ่ายเอง' },
-            { id: 'lg-4', label: 'แยกเวลาทำงานประจำและอุปกรณ์ของหน่วยงานออกจากงานนายหน้าอย่างชัดเจน' },
-            { id: 'lg-5', label: 'เก็บไฟล์สรุปยอดค่าคอมมิชชันและหนังสือรับรองหักภาษี ณ ที่จ่าย ไว้ยื่นภาษีประจำปี' },
-            { id: 'lg-6', label: 'ตรวจสอบเลข อย. หรือมาตรฐาน มอก. ของสินค้าก่อนนำมารีวิว' }
-        ];
-
-        const MANIFEST_DATA = {
-            name: "Affiliate Studio",
-            short_name: "Affiliate Studio",
-            description: "ศูนย์บัญชาการนายหน้าออนไลน์ครบวงจร",
-            start_url: "./index.html",
-            display: "standalone",
-            background_color: "#FFFBF8",
-            theme_color: "#EE4D2D",
-            icons: [
-                { src: "https://placehold.co/192x192/EE4D2D/FFFFFF?text=AS", sizes: "192x192", type: "image/png" },
-                { src: "https://placehold.co/512x512/EE4D2D/FFFFFF?text=Affiliate", sizes: "512x512", type: "image/png" }
-            ]
-        };
-
-        // ==========================================
-        // 2. STATE & HELPERS
-        // ==========================================
-        let products = [];
-        let checksState = {};
-        let currentInvFilter = 'all';
-        let activeModalId = null;
-        let pendingDeleteId = null;
-        let studioImageBase64 = null;
-        let studioImageMime = 'image/jpeg';
-        let lastStudioResult = null;
-        let lastStudioInput = null;
-
-        function loadState() {
-            try {
-                const rawProd = localStorage.getItem(STORAGE_KEY_PRODUCTS);
-                products = rawProd ? JSON.parse(rawProd) : [...DEFAULT_PRODUCTS];
-                if (!rawProd) saveProducts();
-
-                const rawChecks = localStorage.getItem(STORAGE_KEY_CHECKS);
-                checksState = rawChecks ? JSON.parse(rawChecks) : {};
-
-                const rawBrand = localStorage.getItem(STORAGE_KEY_BRAND);
-                if (rawBrand) {
-                    const b = JSON.parse(rawBrand);
-                    document.getElementById('bv-strength').value = b.strength || '';
-                    document.getElementById('bv-niche').value = b.niche || '';
-                    if (b.style) document.getElementById('bv-style').value = b.style;
-                    if (b.result) {
-                        const box = document.getElementById('bv-result-box');
-                        box.textContent = b.result;
-                        box.classList.remove('hidden');
-                    }
+            const DEFAULT_PRODUCTS = [
+                {
+                    id: "prod-seed-1",
+                    name: "เครื่องอบผ้าแห้งสนิท",
+                    platform: "Shopee Affiliate",
+                    status: "ยังไม่ถ่าย",
+                    hook: "หน้าฝนหรือตากผ้าในบ้านทีไร ผ้าเหม็นอับไม่แห้งสักที ลองเครื่องนี้จบเลย!",
+                    script: "ช็อต 1 (0-3 วิ): โชว์ผ้าชื้น/ปัญหาผ้าเหม็นอับตอนตากในห้อง\nช็อต 2 (4-10 วิ): ใส่ผ้าเข้าเครื่องอบ กดเปิดให้เห็นลมร้อนและการทำงานจริง\nช็อต 3 (11-15 วิ): หยิบผ้าที่แห้งฟูมาจับให้ดู พร้อมชี้เป้าตะกร้าส้มซ้ายล่าง",
+                    overlay: "หน้าฝนไม่ต้องง้อแดด! ผ้าแห้งหอมจบในเครื่องเดียว",
+                    caption: "ใครเบื่อปัญหาผ้าเหม็นอับ ตากในห้องกี่วันก็ไม่แห้งสักที แนะนำเครื่องอบผ้าตัวนี้เลยค่ะ ใช้งานง่าย จบปัญหาหน้าฝนได้จริง #เครื่องอบผ้า #ของใช้ในบ้าน #ป้ายยาช้อปปี้ #ShopeeAffiliate",
+                    pinned: "พิกัดเครื่องอบผ้าแห้งสนิท กดเช็กราคาและโค้ดส่งฟรีที่ตะกร้าส้มได้เลยค่ะ",
+                    createdAt: Date.now()
+                },
+                {
+                    id: "prod-seed-2",
+                    name: "บลูทูธชาร์จ-ฟังเพลงในรถ แบรนด์สีเหลือง",
+                    platform: "Shopee Affiliate",
+                    status: "ยังไม่ถ่าย",
+                    hook: "รถรุ่นเก่าไม่มีบลูทูธ แบตมือถือก็ชอบหมดกลางทาง ตัวนี้เสียบช่องจุดบุหรี่จบ 2 ใน 1!",
+                    script: "ช็อต 1 (0-3 วิ): โชว์คอนโซลรถรุ่นเก่าที่ไม่มีบลูทูธหรือสายชาร์จรกๆ\nช็อต 2 (4-10 วิ): เสียบตัวชาร์จแบรนด์สีเหลืองเข้าช่องจุดบุหรี่ โชว์หน้าจอขึ้นตัวเลขและเสียบสายชาร์จมือถือ\nช็อต 3 (11-15 วิ): เปิดเพลงฟังเสียงในรถจริง พร้อมชี้เป้าตะกร้าส้มซ้ายล่าง",
+                    overlay: "รถเก่าก็มีบลูทูธได้! ชาร์จไว + ฟังเพลง จบ 2 ใน 1",
+                    caption: "มีติดรถไว้ชีวิตง่ายขึ้นเยอะมากค่ะ เสียบช่องจุดบุหรี่เชื่อมต่อบลูทูธเปิดเพลงได้ทันที แถมชาร์จมือถือได้พร้อมกันด้วย #อุปกรณ์ในรถ #บลูทูธในรถ #ป้ายยาช้อปปี้ #ShopeeAffiliate",
+                    pinned: "พิกัดบลูทูธชาร์จในรถแบรนด์สีเหลือง กดดูโปรโมชันที่ตะกร้าส้มได้เลยค่ะ",
+                    createdAt: Date.now() - 1000
                 }
-            } catch (e) {
-                products = [...DEFAULT_PRODUCTS];
-                checksState = {};
+            ];
+
+            const WORKSHEET_ITEMS = [
+                { id: "ws-1", label: "กำหนดหมวดหมู่สินค้าหลัก (เช่น ของใช้ในบ้าน / อุปกรณ์ในรถ)" },
+                { id: "ws-2", label: "สมัครและยืนยันบัญชี Thaimart Affiliate เรียบร้อย" },
+                { id: "ws-3", label: "คัดเลือกสินค้าขายดี 5-10 ชิ้นที่คะแนนรีวิว 4.8+ และค่าคอมคุ้ม" },
+                { id: "ws-4", label: "ออกแบบเทมเพลตใบงาน/ลิงก์รวมสินค้า (Bio Link / หน้าเว็บขายของ)" },
+                { id: "ws-5", label: "วางตารางทำคลิปสั้นวันละ 1 คลิปหลังเลิกงาน (15-20 นาที)" },
+                { id: "ws-6", label: "จดบันทึกคำถามจากคอมเมนต์ลูกค้าเพื่อทำคลิปต่อไป" }
+            ];
+
+            const LEGAL_ITEMS = [
+                { id: "lg-1", label: "ระบุสถานะผู้แนะนำ/รีวิวให้ชัดเจน โปร่งใส ไม่หลอกลวงว่าเป็นผู้ใช้จริงหากไม่ได้ใช้" },
+                { id: "lg-2", label: "ไม่ใช้คำโฆษณาเกินจริง หรืออ้างสรรพคุณทางการแพทย์ที่ไม่มีหลักฐาน" },
+                { id: "lg-3", label: "ใช้รูปภาพ วิดีโอ และเสียงเพลงที่มีลิขสิทธิ์ถูกต้องหรือถ่ายเอง" },
+                { id: "lg-4", label: "แยกเวลาทำงานประจำและอุปกรณ์ของหน่วยงานออกจากงานนายหน้าอย่างชัดเจน" },
+                { id: "lg-5", label: "เก็บไฟล์สรุปยอดค่าคอมมิชชันและหนังสือรับรองหักภาษี ณ ที่จ่าย ไว้ยื่นภาษีประจำปี" },
+                { id: "lg-6", label: "ตรวจสอบเลข อย. หรือมาตรฐาน มอก. ของสินค้าก่อนนำมารีวิว" }
+            ];
+
+            const MANIFEST_DATA = {
+                name: "Affiliate Pro Studio",
+                short_name: "Affiliate Studio",
+                description: "ศูนย์บัญชาการนายหน้าออนไลน์ครบวงจร (Offline Ready)",
+                start_url: "./index.html",
+                display: "standalone",
+                background_color: "#FFFBF8",
+                theme_color: "#EE4D2D",
+                icons: [
+                    { src: "https://placehold.co/192x192/EE4D2D/FFFFFF?text=AS", sizes: "192x192", type: "image/png" },
+                    { src: "https://placehold.co/512x512/EE4D2D/FFFFFF?text=Affiliate", sizes: "512x512", type: "image/png" }
+                ]
+            };
+
+            const HOOK_SETS = [
+                function (p, pain, ben) {
+                    return [
+                        "1) [สายหยุดนิ้ว] ใครกำลังเจอปัญหา" + pain + " หยุดดูคลิปนี้ 15 วิ! " + p + " ช่วยจบเรื่องนี้ได้จริง",
+                        "2) [สายบอกต่อ] รู้งี้ซื้อ " + p + " มาใช้ตั้งนานแล้ว! แก้เรื่อง" + pain + " ได้ดีเกินคาด แถม" + ben,
+                        "3) [สายคุ้มค่า] อย่าเพิ่งจ่ายแพงถ้ายังไม่เห็น " + p + " ตัวนี้ " + ben + " พิกัดอยู่ในตะกร้าแล้ว!"
+                    ];
+                },
+                function (p, pain, ben) {
+                    return [
+                        "1) [สายเตือนภัย] เตือนแล้วนะ! ถ้าไม่อยากหงุดหงิดกับ" + pain + " รีบมี " + p + " ติดบ้านไว้เลย",
+                        "2) [สายรีวิวจริง] ป้ายยาแบบไม่อวย " + p + " ของมันต้องมีสำหรับคนเจอ" + pain + " จุดเด่นคือ" + ben,
+                        "3) [สายเทียบราคา] งบประหยัดแต่ได้ขนาดนี้! " + p + " " + ben + " กดเช็กโค้ดส่งฟรีในตะกร้าได้เลย"
+                    ];
+                },
+                function (p, pain, ben) {
+                    return [
+                        "1) [สายถามตรง] ถามจริง ใครยังทนกับ" + pain + " อยู่บ้าง? ลองเปลี่ยนมาใช้ " + p + " แล้วจะติดใจ",
+                        "2) [สายป้ายยาเพื่อน] เพื่อนทักถามเยอะมากว่าใช้อะไรแก้" + pain + " นี่เลย " + p + " " + ben,
+                        "3) [สายรีบกด] ของดีราคาดีมีไม่บ่อย " + p + " ตัวจบเรื่อง" + pain + " เช็กโปรก่อนกดสั่งนะ!"
+                    ];
+                }
+            ];
+
+            // ==========================================
+            // 2. APP STATE
+            // ==========================================
+            let products = [];
+            let checksState = {};
+            let currentInvFilter = "all";
+            let activeModalId = null;
+            let pendingDeleteId = null;
+            let hookSetIndex = 0;
+            let lastStudioResult = null;
+            let lastStudioInput = null;
+
+            // ==========================================
+            // 3. SAFE HELPERS
+            // ==========================================
+            function escapeHtml(str) {
+                return String(str == null ? "" : str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
             }
-        }
 
-        function saveProducts() {
-            localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
-        }
-
-        function saveChecks() {
-            localStorage.setItem(STORAGE_KEY_CHECKS, JSON.stringify(checksState));
-        }
-
-        function showToast(msg, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const el = document.createElement('div');
-            const cls = type === 'error' ? 'bg-red-500 text-white' : (type === 'info' ? 'bg-shopee-500 text-white' : 'bg-slate-800 text-white');
-            const icon = type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-emerald-400';
-            el.className = `${cls} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 animate-fade-in pointer-events-auto`;
-            el.innerHTML = `<i class="fa-solid ${icon} shrink-0"></i><span>${escapeHtml(msg)}</span>`;
-            container.appendChild(el);
-            setTimeout(() => {
-                el.style.opacity = '0';
-                el.style.transition = 'opacity 0.25s';
-                setTimeout(() => el.remove(), 250);
-            }, 2800);
-        }
-
-        window.copyRawText = function(text, msg = 'คัดลอกเรียบร้อยแล้ว') {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.left = '-9999px';
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                showToast(msg, 'success');
-            } catch {
-                showToast('คัดลอกไม่สำเร็จ', 'error');
-            }
-            document.body.removeChild(ta);
-        };
-
-        window.copyEl = function(id) {
-            const el = document.getElementById(id);
-            if (el) window.copyRawText(el.innerText || el.textContent, 'คัดลอกเรียบร้อยแล้ว');
-        };
-
-        function escapeHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-        }
-
-        function statusBadgeClass(status) {
-            if (status === 'ลงคลิปแล้ว') return 'bg-emerald-100 text-emerald-700';
-            if (status === 'ถ่ายแล้ว') return 'bg-sky-100 text-sky-700';
-            return 'bg-amber-100 text-amber-700';
-        }
-
-        // ==========================================
-        // 3. GEMINI API CALL WITH EXPONENTIAL BACKOFF
-        // ==========================================
-        async function callGemini(payload, retries = 3) {
-            const apiKey = "";
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-            for (let i = 0; i < retries; i++) {
+            function loadState() {
                 try {
-                    const res = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                    return await res.json();
-                } catch (err) {
-                    if (i === retries - 1) throw err;
-                    await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000));
+                    const rawProd = localStorage.getItem(STORAGE_KEY_PRODUCTS);
+                    products = rawProd ? JSON.parse(rawProd) : DEFAULT_PRODUCTS.slice();
+                    if (!Array.isArray(products)) products = DEFAULT_PRODUCTS.slice();
+                    if (!rawProd) saveProducts();
+                } catch (e) {
+                    products = DEFAULT_PRODUCTS.slice();
+                }
+
+                try {
+                    const rawChecks = localStorage.getItem(STORAGE_KEY_CHECKS);
+                    checksState = rawChecks ? JSON.parse(rawChecks) : {};
+                    if (!checksState || typeof checksState !== "object") checksState = {};
+                } catch (e) {
+                    checksState = {};
+                }
+
+                try {
+                    const rawBrand = localStorage.getItem(STORAGE_KEY_BRAND);
+                    if (rawBrand) {
+                        const b = JSON.parse(rawBrand);
+                        document.getElementById("bv-strength").value = b.strength || "";
+                        document.getElementById("bv-niche").value = b.niche || "";
+                        if (b.style) document.getElementById("bv-style").value = b.style;
+                        if (b.result) {
+                            const box = document.getElementById("bv-result-box");
+                            box.textContent = b.result;
+                            box.classList.remove("hidden");
+                            document.getElementById("bv-copy-btn").classList.remove("hidden");
+                        }
+                    }
+                } catch (e) {
+                    // ignore
                 }
             }
-        }
 
-        // ==========================================
-        // 4. TAB NAVIGATION
-        // ==========================================
-        function switchTab(tabName) {
-            ['inventory', 'studio', 'cartoon', 'pwa'].forEach(t => {
-                const view = document.getElementById(`view-${t}`);
-                if (view) view.classList.toggle('hidden', t !== tabName);
-            });
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                const active = btn.dataset.tab === tabName;
-                btn.classList.toggle('nav-active', active);
-                btn.classList.toggle('text-slate-600', !active);
-            });
-            document.querySelectorAll('.tab-btn-mobile').forEach(btn => {
-                const active = btn.dataset.tab === tabName;
-                btn.classList.toggle('mobile-nav-active', active);
-                btn.classList.toggle('text-slate-500', !active);
-            });
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        document.querySelectorAll('.tab-btn, .tab-btn-mobile').forEach(btn => {
-            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-        });
-
-        // ==========================================
-        // 5. TAB 1: BRAND VOICE & INVENTORY
-        // ==========================================
-        document.getElementById('bv-generate-btn').addEventListener('click', async () => {
-            const strength = document.getElementById('bv-strength').value.trim();
-            const niche = document.getElementById('bv-niche').value.trim();
-            const style = document.getElementById('bv-style').value;
-            const loading = document.getElementById('bv-loading');
-            const box = document.getElementById('bv-result-box');
-
-            if (!strength && !niche) {
-                showToast('กรุณากรอกจุดแข็งหรือสินค้าที่ถนัดอย่างน้อย 1 ช่อง', 'error');
-                return;
+            function saveProducts() {
+                try {
+                    localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(products));
+                } catch (e) {
+                    showToast("บันทึกข้อมูลในเครื่องไม่สำเร็จ (พื้นที่อาจเต็ม)", "error");
+                }
             }
 
-            loading.classList.remove('hidden');
-            try {
-                const prompt = `คุณคือที่ปรึกษาด้านการสร้างตัวตนสำหรับนายหน้าออนไลน์ (Shopee / Thaimart Affiliate) ในประเทศไทย
-ช่วยสรุป "Brand Voice & Positioning" สั้นกระชับ อ่านง่าย นำไปใช้พูดหน้ากล้องได้ทันทีจากข้อมูลนี้:
-- จุดแข็ง/นิสัย: ${strength || 'จริงใจ เป็นกันเอง'}
-- สินค้าที่ถนัด: ${niche || 'ของใช้ทั่วไป'}
-- สไตล์การพูด: ${style}
-
-กรุณาสรุปเป็น 4 หัวข้อสั้นๆ:
-1. ฉายา/คาแรกเตอร์ประจำช่อง
-2. คำทักทายเปิดคลิป 3 วินาทีแรก (ตัวอย่าง 2 ประโยค)
-3. แนวทางการสื่อสารที่ทำให้คนเชื่อใจและกดซื้อ
-4. คำปิดการขายประจำช่อง`;
-                const data = await callGemini({ contents: [{ parts: [{ text: prompt }] }] });
-                const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'ไม่สามารถสร้างคำแนะนำได้';
-                box.textContent = text;
-                box.classList.remove('hidden');
-                localStorage.setItem(STORAGE_KEY_BRAND, JSON.stringify({ strength, niche, style, result: text }));
-                showToast('สรุปตัวตนประจำช่องเรียบร้อยแล้ว!', 'success');
-            } catch {
-                showToast('เชื่อมต่อ AI ไม่สำเร็จ กรุณาลองใหม่', 'error');
-            } finally {
-                loading.classList.add('hidden');
-            }
-        });
-
-        function renderInventory() {
-            const total = products.length;
-            const pending = products.filter(p => p.status === 'ยังไม่ถ่าย').length;
-            const filmed = products.filter(p => p.status === 'ถ่ายแล้ว').length;
-            const posted = products.filter(p => p.status === 'ลงคลิปแล้ว').length;
-
-            document.getElementById('stat-total').textContent = total;
-            document.getElementById('stat-pending').textContent = pending;
-            document.getElementById('stat-filmed').textContent = filmed;
-            document.getElementById('stat-posted').textContent = posted;
-
-            const filtered = products.filter(p => currentInvFilter === 'all' || p.status === currentInvFilter);
-            const grid = document.getElementById('inventory-grid');
-
-            if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-sm text-slate-400 border border-dashed border-slate-200">ยังไม่มีสินค้าในสถานะนี้</div>`;
-                return;
+            function saveChecks() {
+                try {
+                    localStorage.setItem(STORAGE_KEY_CHECKS, JSON.stringify(checksState));
+                } catch (e) {
+                    // ignore
+                }
             }
 
-            grid.innerHTML = filtered.map(p => `
-                <article class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 hover:border-shopee-200 transition flex flex-col justify-between gap-3">
-                    <div class="space-y-2.5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${p.platform.includes('Thaimart') ? 'bg-indigo-100 text-indigo-700' : 'bg-shopee-50 text-shopee-600'}">${escapeHtml(p.platform)}</span>
-                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${statusBadgeClass(p.status)}">${escapeHtml(p.status)}</span>
-                        </div>
-                        <h3 class="text-base font-bold text-slate-800">${escapeHtml(p.name)}</h3>
-                        <div class="p-3 rounded-2xl bg-cream border border-shopee-100/80 text-xs text-slate-700 leading-relaxed">
-                            <span class="font-bold text-shopee-600">Hook:</span> ${escapeHtml(p.hook || '-')}
-                        </div>
-                    </div>
-                    <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                        <button onclick="openProductModal('${p.id}')" class="px-3.5 py-1.5 rounded-xl bg-shopee-50 text-shopee-600 hover:bg-shopee-100 text-xs font-semibold transition">
-                            <i class="fa-regular fa-eye mr-1"></i>ดูสคริปต์
-                        </button>
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="copyProductScript('${p.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold transition">
-                                <i class="fa-regular fa-copy mr-1"></i>คัดลอก
-                            </button>
-                            <button onclick="askDeleteProduct('${p.id}')" class="w-8 h-8 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 transition flex items-center justify-center">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
-                        </div>
-                    </div>
-                </article>
-            `).join('');
-        }
+            function showToast(msg, type) {
+                const container = document.getElementById("toast-container");
+                const el = document.createElement("div");
+                const isErr = type === "error";
+                const cls = isErr ? "bg-red-600 text-white" : "bg-slate-800 text-white";
+                const icon = isErr ? "fa-circle-exclamation" : "fa-circle-check text-emerald-400";
+                el.className = cls + " px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2 animate-fade-in pointer-events-auto";
+                el.innerHTML = "<i class=\"fa-solid " + icon + " shrink-0\"></i><span>" + escapeHtml(msg) + "</span>";
+                container.appendChild(el);
+                setTimeout(function () {
+                    el.style.opacity = "0";
+                    el.style.transition = "opacity 0.25s";
+                    setTimeout(function () { el.remove(); }, 250);
+                }, 2600);
+            }
 
-        document.querySelectorAll('.inv-filter').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.inv-filter').forEach(b => {
-                    b.classList.remove('bg-shopee-500', 'text-white');
-                    b.classList.add('bg-white', 'border', 'border-slate-200', 'text-slate-600');
+            window.copyRawText = function (text, msg) {
+                const message = msg || "คัดลอกเรียบร้อยแล้ว";
+                const ta = document.createElement("textarea");
+                ta.value = String(text || "");
+                ta.setAttribute("readonly", "");
+                ta.style.position = "fixed";
+                ta.style.left = "-9999px";
+                document.body.appendChild(ta);
+                ta.select();
+                ta.setSelectionRange(0, ta.value.length);
+                let ok = false;
+                try {
+                    ok = document.execCommand("copy");
+                } catch (e) {
+                    ok = false;
+                }
+                document.body.removeChild(ta);
+                if (ok) {
+                    showToast(message, "success");
+                } else {
+                    showToast("คัดลอกไม่สำเร็จ กรุณาแตะค้างเพื่อคัดลอก", "error");
+                }
+            };
+
+            window.copyEl = function (id) {
+                const el = document.getElementById(id);
+                if (el) window.copyRawText(el.innerText || el.textContent, "คัดลอกเรียบร้อยแล้ว");
+            };
+
+            function statusBadgeClass(status) {
+                if (status === "ลงคลิปแล้ว") return "bg-emerald-100 text-emerald-700";
+                if (status === "ถ่ายแล้ว") return "bg-sky-100 text-sky-700";
+                return "bg-amber-100 text-amber-700";
+            }
+
+            // ==========================================
+            // 4. TAB NAVIGATION
+            // ==========================================
+            function switchTab(tabName) {
+                const tabs = ["inventory", "studio", "cartoon", "pwa"];
+                tabs.forEach(function (t) {
+                    const view = document.getElementById("view-" + t);
+                    if (view) view.classList.toggle("hidden", t !== tabName);
                 });
-                btn.classList.add('bg-shopee-500', 'text-white');
-                btn.classList.remove('bg-white', 'border', 'border-slate-200', 'text-slate-600');
-                currentInvFilter = btn.dataset.filter;
-                renderInventory();
-            });
-        });
-
-        function formatFullScript(p) {
-            return `📦 สินค้า: ${p.name} (${p.platform})\n\n⚡ Hook 3 วิแรก:\n${p.hook || '-'}\n\n🎬 สคริปต์ 3 ช็อต (15 วิ):\n${p.script || '-'}\n\n📝 แคปชันป้ายยา:\n${p.caption || '-'}\n\n📌 คอมเมนต์ปักหมุด:\n${p.pinned || '-'}`;
-        }
-
-        window.copyProductScript = function(id) {
-            const p = products.find(x => x.id === id);
-            if (p) window.copyRawText(formatFullScript(p), 'คัดลอกสคริปต์แล้ว!');
-        };
-
-        // Product Detail Modal
-        const detailModal = document.getElementById('detail-modal');
-        const modalStatusSelect = document.getElementById('modal-status-select');
-
-        window.openProductModal = function(id) {
-            const p = products.find(x => x.id === id);
-            if (!p) return;
-            activeModalId = id;
-            document.getElementById('modal-platform-badge').textContent = p.platform;
-            const stBadge = document.getElementById('modal-status-badge');
-            stBadge.textContent = p.status;
-            stBadge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${statusBadgeClass(p.status)}`;
-            document.getElementById('modal-title').textContent = p.name;
-            modalStatusSelect.value = p.status;
-
-            document.getElementById('modal-body').innerHTML = `
-                <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-100 space-y-1">
-                    <div class="text-xs font-bold text-amber-700">⚡ Hook 3 วินาทีแรก</div>
-                    <p class="text-sm text-slate-800 font-medium">${escapeHtml(p.hook || '-')}</p>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                    <div class="text-xs font-bold text-slate-700">🎬 สคริปต์ 3 ช็อต (15 วินาที)</div>
-                    <p class="text-sm text-slate-700 whitespace-pre-line leading-relaxed">${escapeHtml(p.script || '-')}</p>
-                </div>
-                ${p.overlay ? `<div class="p-3 rounded-xl bg-slate-800 text-white text-sm font-semibold text-center">${escapeHtml(p.overlay)}</div>` : ''}
-                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                    <div class="text-xs font-bold text-slate-700">📝 แคปชันป้ายยา</div>
-                    <p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(p.caption || '-')}</p>
-                </div>
-                <div class="p-3.5 rounded-2xl bg-shopee-50 border border-shopee-200 space-y-1">
-                    <div class="text-xs font-bold text-shopee-600">📌 คอมเมนต์ปักหมุด</div>
-                    <p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(p.pinned || '-')}</p>
-                </div>
-            `;
-            detailModal.classList.remove('hidden');
-            detailModal.classList.add('flex');
-        };
-
-        document.getElementById('modal-close-btn').addEventListener('click', () => {
-            detailModal.classList.add('hidden');
-            detailModal.classList.remove('flex');
-            activeModalId = null;
-        });
-
-        modalStatusSelect.addEventListener('change', (e) => {
-            const p = products.find(x => x.id === activeModalId);
-            if (!p) return;
-            p.status = e.target.value;
-            saveProducts();
-            renderInventory();
-            const stBadge = document.getElementById('modal-status-badge');
-            stBadge.textContent = p.status;
-            stBadge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${statusBadgeClass(p.status)}`;
-            showToast(`เปลี่ยนสถานะเป็น "${p.status}" แล้ว`);
-        });
-
-        document.getElementById('modal-copy-all-btn').addEventListener('click', () => {
-            if (activeModalId) window.copyProductScript(activeModalId);
-        });
-
-        // Add Product Modal
-        const addModal = document.getElementById('add-product-modal');
-        document.getElementById('open-add-modal-btn').addEventListener('click', () => {
-            addModal.classList.remove('hidden');
-            addModal.classList.add('flex');
-        });
-        ['close-add-modal-btn', 'cancel-add-modal-btn'].forEach(id => {
-            document.getElementById(id).addEventListener('click', () => {
-                addModal.classList.add('hidden');
-                addModal.classList.remove('flex');
-            });
-        });
-
-        document.getElementById('add-product-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const newItem = {
-                id: 'prod-' + Date.now(),
-                name: document.getElementById('new-prod-name').value.trim(),
-                platform: document.getElementById('new-prod-platform').value,
-                status: document.getElementById('new-prod-status').value,
-                hook: document.getElementById('new-prod-hook').value.trim(),
-                script: document.getElementById('new-prod-script').value.trim(),
-                caption: document.getElementById('new-prod-caption').value.trim(),
-                pinned: document.getElementById('new-prod-pinned').value.trim(),
-                createdAt: Date.now()
-            };
-            products.unshift(newItem);
-            saveProducts();
-            renderInventory();
-            e.target.reset();
-            addModal.classList.add('hidden');
-            addModal.classList.remove('flex');
-            showToast('เพิ่มสินค้าใหม่เข้าคลังเรียบร้อย!');
-        });
-
-        // Delete Confirm Modal
-        const confirmModal = document.getElementById('confirm-modal');
-        window.askDeleteProduct = function(id) {
-            pendingDeleteId = id;
-            confirmModal.classList.remove('hidden');
-            confirmModal.classList.add('flex');
-        };
-        document.getElementById('modal-delete-trigger').addEventListener('click', () => {
-            if (activeModalId) window.askDeleteProduct(activeModalId);
-        });
-        document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
-            pendingDeleteId = null;
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-        });
-        document.getElementById('confirm-delete-btn').addEventListener('click', () => {
-            if (!pendingDeleteId) return;
-            products = products.filter(p => p.id !== pendingDeleteId);
-            saveProducts();
-            renderInventory();
-            confirmModal.classList.add('hidden');
-            confirmModal.classList.remove('flex');
-            detailModal.classList.add('hidden');
-            detailModal.classList.remove('flex');
-            pendingDeleteId = null;
-            showToast('ลบรายการเรียบร้อยแล้ว');
-        });
-
-        // ==========================================
-        // 6. TAB 2: STUDIO BENCHMARK & AI SCRIPT
-        // ==========================================
-        const stImgInput = document.getElementById('st-image');
-        stImgInput.addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            studioImageMime = file.type || 'image/jpeg';
-            const reader = new FileReader();
-            reader.onload = ev => {
-                document.getElementById('st-preview-img').src = ev.target.result;
-                studioImageBase64 = ev.target.result.split(',')[1];
-                document.getElementById('st-upload-placeholder').classList.add('hidden');
-                document.getElementById('st-preview-wrap').classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
-        });
-
-        document.getElementById('st-remove-img').addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            stImgInput.value = '';
-            studioImageBase64 = null;
-            document.getElementById('st-upload-placeholder').classList.remove('hidden');
-            document.getElementById('st-preview-wrap').classList.add('hidden');
-        });
-
-        document.getElementById('studio-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const product = document.getElementById('st-product').value.trim();
-            const creator = document.getElementById('st-creator').value.trim();
-            const platform = document.getElementById('st-platform').value;
-            const url = document.getElementById('st-url').value.trim();
-            const notes = document.getElementById('st-notes').value.trim();
-
-            document.getElementById('st-empty').classList.add('hidden');
-            document.getElementById('st-result').classList.add('hidden');
-            document.getElementById('st-loading').classList.remove('hidden');
-
-            try {
-                const promptText = `คุณคือผู้เชี่ยวชาญด้าน ${platform} ในประเทศไทย เน้นสไตล์รีวิวจริงใจ ถ่ายง่าย 15 วินาที 3 ช็อต
-ข้อมูลที่ผู้ใช้ไปแกะรอยมา:
-- ครีเอเตอร์: ${creator || 'ไม่ระบุ'}
-- สินค้า: ${product}
-- ลิงก์: ${url || 'ไม่ระบุ'}
-- แคปชัน/คอมเมนต์: ${notes || 'ไม่ระบุ'}
-
-หากมีรูปภาพแนบมา ให้ช่วยอ่านข้อความและวิเคราะห์ภาพประกอบด้วย ตอบเป็น JSON เท่านั้น:`;
-
-                const parts = [{ text: promptText }];
-                if (studioImageBase64) {
-                    parts.push({ inlineData: { mimeType: studioImageMime, data: studioImageBase64 } });
-                }
-
-                const payload = {
-                    contents: [{ role: 'user', parts }],
-                    generationConfig: {
-                        responseMimeType: "application/json",
-                        responseSchema: {
-                            type: "OBJECT",
-                            properties: {
-                                analysis: { type: "STRING", description: "วิเคราะห์โครงสร้างการขายที่ทำให้ปัง" },
-                                hook: { type: "STRING", description: "Hook 3 วินาทีแรก" },
-                                script: { type: "STRING", description: "สคริปต์คลิปสั้น 3 ช็อต (15 วินาที) แยกบรรทัดช็อต 1, 2, 3" },
-                                overlay: { type: "STRING", description: "ข้อความพาดหัวบนจอสั้นๆ" },
-                                caption: { type: "STRING", description: "แคปชันป้ายยาพร้อมแฮชแท็ก" },
-                                pinned: { type: "STRING", description: "คอมเมนต์ปักหมุดแปะลิงก์" }
-                            },
-                            required: ["analysis", "hook", "script", "overlay", "caption", "pinned"]
-                        }
-                    }
-                };
-
-                const data = await callGemini(payload);
-                const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-                lastStudioResult = parsed;
-                lastStudioInput = { product, platform };
-
-                document.getElementById('res-analysis').textContent = parsed.analysis || '';
-                document.getElementById('res-hook').textContent = parsed.hook || '';
-                document.getElementById('res-script').textContent = parsed.script || '';
-                document.getElementById('res-overlay').textContent = parsed.overlay || '';
-                document.getElementById('res-caption').textContent = parsed.caption || '';
-                document.getElementById('res-pinned').textContent = parsed.pinned || '';
-
-                document.getElementById('st-loading').classList.add('hidden');
-                document.getElementById('st-result').classList.remove('hidden');
-                showToast('วิเคราะห์และสร้างสคริปต์สำเร็จ!');
-            } catch {
-                document.getElementById('st-loading').classList.add('hidden');
-                document.getElementById('st-empty').classList.remove('hidden');
-                showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ AI กรุณาลองใหม่', 'error');
+                document.querySelectorAll(".tab-btn").forEach(function (btn) {
+                    const active = btn.getAttribute("data-tab") === tabName;
+                    btn.classList.toggle("nav-active", active);
+                    btn.classList.toggle("text-slate-600", !active);
+                });
+                document.querySelectorAll(".tab-btn-mobile").forEach(function (btn) {
+                    const active = btn.getAttribute("data-tab") === tabName;
+                    btn.classList.toggle("mobile-nav-active", active);
+                    btn.classList.toggle("text-slate-500", !active);
+                });
+                window.scrollTo({ top: 0, behavior: "smooth" });
             }
-        });
 
-        document.getElementById('st-save-btn').addEventListener('click', () => {
-            if (!lastStudioResult || !lastStudioInput) return;
-            products.unshift({
-                id: 'prod-' + Date.now(),
-                name: lastStudioInput.product,
-                platform: lastStudioInput.platform,
-                status: 'ยังไม่ถ่าย',
-                hook: lastStudioResult.hook,
-                script: lastStudioResult.script,
-                overlay: lastStudioResult.overlay,
-                caption: lastStudioResult.caption,
-                pinned: lastStudioResult.pinned,
-                createdAt: Date.now()
+            document.querySelectorAll(".tab-btn, .tab-btn-mobile").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    switchTab(btn.getAttribute("data-tab"));
+                });
             });
-            saveProducts();
-            renderInventory();
-            showToast('บันทึกลงคลังสินค้าเรียบร้อย! ดูได้ที่แท็บ 1');
-        });
 
-        // ==========================================
-        // 7. TAB 3: CARTOON & WORKSHEETS
-        // ==========================================
-        document.getElementById('ct-generate-btn').addEventListener('click', async () => {
-            const topic = document.getElementById('ct-topic').value.trim();
-            if (!topic) {
-                showToast('กรุณากรอกหัวข้อหรือสินค้าที่อยากทำเป็นการ์ตูน', 'error');
-                return;
-            }
-            document.getElementById('ct-loading').classList.remove('hidden');
-            document.getElementById('ct-result').classList.add('hidden');
+            // ==========================================
+            // 5. TAB 1: BRAND VOICE (OFFLINE ENGINE) & INVENTORY
+            // ==========================================
+            document.getElementById("bv-generate-btn").addEventListener("click", function () {
+                const strength = document.getElementById("bv-strength").value.trim() || "จริงใจ เป็นกันเอง ชอบของคุ้ม";
+                const niche = document.getElementById("bv-niche").value.trim() || "ของใช้ในบ้านและของแก้ปัญหา";
+                const style = document.getElementById("bv-style").value;
 
-            try {
-                const payload = {
-                    contents: [{
-                        role: 'user',
-                        parts: [{ text: `สร้างพล็อตการ์ตูนสั้นสำหรับ YouTube Shorts / Reels (4 เฟรม) ภาษาไทย สนุก น่ารัก ปิดท้ายเนียนๆ ด้วยการป้ายยา จากหัวข้อ: "${topic}" ตอบเป็น JSON เท่านั้น:` }]
-                    }],
-                    generationConfig: {
-                        responseMimeType: "application/json",
-                        responseSchema: {
-                            type: "OBJECT",
-                            properties: {
-                                title: { type: "STRING" },
-                                summary: { type: "STRING" },
-                                frames: {
-                                    type: "ARRAY",
-                                    items: {
-                                        type: "OBJECT",
-                                        properties: {
-                                            frameNo: { type: "STRING" },
-                                            visual: { type: "STRING", description: "คำบรรยายภาพสำหรับนำไปวาด/เจนภาพ" },
-                                            dialogue: { type: "STRING", description: "บทพูดตัวละคร" }
-                                        },
-                                        required: ["frameNo", "visual", "dialogue"]
-                                    }
-                                }
-                            },
-                            required: ["title", "summary", "frames"]
-                        }
-                    }
-                };
-                const data = await callGemini(payload);
-                const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
-                document.getElementById('ct-title').textContent = parsed.title || topic;
-                document.getElementById('ct-summary').textContent = parsed.summary || '';
-                const frames = parsed.frames || [];
-                document.getElementById('ct-frames').innerHTML = frames.map(f => `
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-                        <div class="text-xs font-bold text-purple-700">เฟรมที่ ${escapeHtml(f.frameNo)}</div>
-                        <p class="text-xs text-slate-600"><b>ภาพ:</b> ${escapeHtml(f.visual)}</p>
-                        <p class="text-xs text-slate-800 bg-white p-2 rounded-xl border border-slate-100"><b>บทพูด:</b> "${escapeHtml(f.dialogue)}"</p>
-                    </div>
-                `).join('');
-                document.getElementById('ct-full-copy').textContent = `${parsed.title}\n${parsed.summary}\n\n` + frames.map(f => `เฟรม ${f.frameNo}\nภาพ: ${f.visual}\nบทพูด: ${f.dialogue}`).join('\n\n');
-                document.getElementById('ct-result').classList.remove('hidden');
-                showToast('สร้างพล็อตการ์ตูนสำเร็จ!');
-            } catch {
-                showToast('เชื่อมต่อ AI ไม่สำเร็จ กรุณาลองใหม่', 'error');
-            } finally {
-                document.getElementById('ct-loading').classList.add('hidden');
-            }
-        });
+                const resultText =
+                    "1. ฉายา / คาแรกเตอร์ประจำช่อง\n" +
+                    "• ครีเอเตอร์สาย \"" + style + "\" ที่เน้นแนะนำ" + niche + " ด้วยนิสัย" + strength + "\n\n" +
+                    "2. คำทักทายเปิดคลิป 3 วินาทีแรก (เลือกใช้สลับกัน)\n" +
+                    "• \"ใครกำลังเจอปัญหาเรื่อง" + niche + " หยุดดูคลิปนี้ 15 วิเลยค่ะ!\"\n" +
+                    "• \"สายประหยัดที่อยากได้ของคุ้มๆ ฟังทางนี้ วันนี้คัดตัวเด็ดมาให้แล้ว\"\n\n" +
+                    "3. แนวทางการสื่อสารที่ทำให้คนเชื่อใจและกดซื้อ\n" +
+                    "• ชูจุดแข็งคือ " + strength + " ถ่ายให้เห็นการใช้งานจริง 3 ช็อต (ปัญหา → ทดลองใช้ → ผลลัพธ์) และพูดข้อสังเกตตรงๆ ไม่ขายฝัน\n\n" +
+                    "4. คำปิดการขายประจำช่อง (CTA)\n" +
+                    "• \"พิกัดของแท้ราคาโปร ปักไว้ในตะกร้าให้แล้วนะคะ ลองกดเข้าไปเช็กโค้ดส่งฟรีก่อนสั่งได้เลยค่ะ\"";
 
-        function renderChecklist(containerId, items) {
-            const el = document.getElementById(containerId);
-            el.innerHTML = items.map(item => `
-                <label class="flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100 cursor-pointer hover:border-shopee-200 transition">
-                    <input type="checkbox" ${checksState[item.id] ? 'checked' : ''} onchange="toggleCheck('${item.id}', this.checked)" class="mt-0.5 w-4 h-4 accent-shopee-500 rounded shrink-0">
-                    <span class="text-xs sm:text-sm ${checksState[item.id] ? 'line-through text-slate-400' : 'text-slate-700'} leading-snug">${escapeHtml(item.label)}</span>
-                </label>
-            `).join('');
-        }
+                const box = document.getElementById("bv-result-box");
+                box.textContent = resultText;
+                box.classList.remove("hidden");
+                document.getElementById("bv-copy-btn").classList.remove("hidden");
 
-        window.toggleCheck = function(id, checked) {
-            checksState[id] = checked;
-            saveChecks();
-            renderChecklist('worksheet-list', WORKSHEET_ITEMS);
-            renderChecklist('legal-list', LEGAL_ITEMS);
-        };
-
-        // ==========================================
-        // 8. TAB 4: EXPORT / IMPORT JSON & MANIFEST
-        // ==========================================
-        document.getElementById('export-json-btn').addEventListener('click', () => {
-            const blob = new Blob([JSON.stringify({ products, checksState, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `affiliate-studio-backup-${new Date().toISOString().slice(0,10)}.json`;
-            a.click();
-            showToast('ส่งออกไฟล์สำรองข้อมูลเรียบร้อย!');
-        });
-
-        document.getElementById('import-json-input').addEventListener('change', (e) => {
-            const file = e.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = ev => {
                 try {
-                    const parsed = JSON.parse(ev.target.result);
-                    if (Array.isArray(parsed.products)) {
-                        products = parsed.products;
-                        saveProducts();
-                    }
-                    if (parsed.checksState && typeof parsed.checksState === 'object') {
-                        checksState = parsed.checksState;
-                        saveChecks();
-                    }
-                    renderInventory();
-                    renderChecklist('worksheet-list', WORKSHEET_ITEMS);
-                    renderChecklist('legal-list', LEGAL_ITEMS);
-                    showToast('นำเข้าข้อมูลสำเร็จเรียบร้อย!');
-                } catch {
-                    showToast('ไฟล์ JSON ไม่ถูกต้อง', 'error');
+                    localStorage.setItem(STORAGE_KEY_BRAND, JSON.stringify({
+                        strength: strength,
+                        niche: niche,
+                        style: style,
+                        result: resultText
+                    }));
+                } catch (e) {
+                    // ignore
                 }
+                showToast("สรุปตัวตนประจำช่องเรียบร้อยแล้ว!");
+            });
+
+            document.getElementById("bv-copy-btn").addEventListener("click", function () {
+                window.copyEl("bv-result-box");
+            });
+
+            function renderInventory() {
+                const total = products.length;
+                const pending = products.filter(function (p) { return p.status === "ยังไม่ถ่าย"; }).length;
+                const filmed = products.filter(function (p) { return p.status === "ถ่ายแล้ว"; }).length;
+                const posted = products.filter(function (p) { return p.status === "ลงคลิปแล้ว"; }).length;
+
+                document.getElementById("stat-total").textContent = String(total);
+                document.getElementById("stat-pending").textContent = String(pending);
+                document.getElementById("stat-filmed").textContent = String(filmed);
+                document.getElementById("stat-posted").textContent = String(posted);
+
+                const filtered = products.filter(function (p) {
+                    return currentInvFilter === "all" || p.status === currentInvFilter;
+                });
+
+                const grid = document.getElementById("inventory-grid");
+                if (filtered.length === 0) {
+                    grid.innerHTML = "<div class=\"col-span-full bg-white rounded-3xl p-8 text-center text-sm text-slate-400 border border-dashed border-slate-200\">ยังไม่มีสินค้าในสถานะนี้</div>";
+                    return;
+                }
+
+                grid.innerHTML = filtered.map(function (p) {
+                    const platCls = p.platform && p.platform.indexOf("Thaimart") !== -1
+                        ? "bg-indigo-100 text-indigo-700"
+                        : "bg-shopee-50 text-shopee-600";
+                    return (
+                        "<article class=\"bg-white rounded-3xl p-5 card-shadow border border-slate-100 hover:border-shopee-200 transition flex flex-col justify-between gap-3\">" +
+                            "<div class=\"space-y-2.5\">" +
+                                "<div class=\"flex flex-wrap items-center justify-between gap-2\">" +
+                                    "<span class=\"text-[11px] font-semibold px-2.5 py-0.5 rounded-full " + platCls + "\">" + escapeHtml(p.platform) + "</span>" +
+                                    "<span class=\"text-[11px] font-semibold px-2.5 py-0.5 rounded-full " + statusBadgeClass(p.status) + "\">" + escapeHtml(p.status) + "</span>" +
+                                "</div>" +
+                                "<h3 class=\"text-base font-bold text-slate-800\">" + escapeHtml(p.name) + "</h3>" +
+                                "<div class=\"p-3 rounded-2xl bg-cream border border-shopee-100/80 text-xs text-slate-700 leading-relaxed\">" +
+                                    "<span class=\"font-bold text-shopee-600\">Hook:</span> " + escapeHtml(p.hook || "-") +
+                                "</div>" +
+                            "</div>" +
+                            "<div class=\"pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2\">" +
+                                "<button type=\"button\" onclick=\"window.openProductModal('" + escapeHtml(p.id) + "')\" class=\"px-3.5 py-1.5 rounded-xl bg-shopee-50 text-shopee-600 hover:bg-shopee-100 text-xs font-semibold transition\">" +
+                                    "<i class=\"fa-regular fa-eye mr-1\"></i>ดูสคริปต์" +
+                                "</button>" +
+                                "<div class=\"flex items-center gap-1.5\">" +
+                                    "<button type=\"button\" onclick=\"window.copyProductScript('" + escapeHtml(p.id) + "')\" class=\"px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold transition\">" +
+                                        "<i class=\"fa-regular fa-copy mr-1\"></i>คัดลอก" +
+                                    "</button>" +
+                                    "<button type=\"button\" onclick=\"window.askDeleteProduct('" + escapeHtml(p.id) + "')\" class=\"w-8 h-8 rounded-xl text-slate-400 hover:text-red-500 hover:bg-red-50 transition flex items-center justify-center\">" +
+                                        "<i class=\"fa-solid fa-trash-can text-xs\"></i>" +
+                                    "</button>" +
+                                "</div>" +
+                            "</div>" +
+                        "</article>"
+                    );
+                }).join("");
+            }
+
+            document.querySelectorAll(".inv-filter").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    document.querySelectorAll(".inv-filter").forEach(function (b) {
+                        b.classList.remove("bg-shopee-500", "text-white");
+                        b.classList.add("bg-white", "border", "border-slate-200", "text-slate-600");
+                    });
+                    btn.classList.add("bg-shopee-500", "text-white");
+                    btn.classList.remove("bg-white", "border", "border-slate-200", "text-slate-600");
+                    currentInvFilter = btn.getAttribute("data-filter");
+                    renderInventory();
+                });
+            });
+
+            function formatFullScript(p) {
+                return (
+                    "สินค้า: " + p.name + " (" + p.platform + ")\n\n" +
+                    "Hook 3 วิแรก:\n" + (p.hook || "-") + "\n\n" +
+                    "สคริปต์ 3 ช็อต (15 วิ):\n" + (p.script || "-") + "\n\n" +
+                    "แคปชันป้ายยา:\n" + (p.caption || "-") + "\n\n" +
+                    "คอมเมนต์ปักหมุด:\n" + (p.pinned || "-")
+                );
+            }
+
+            window.copyProductScript = function (id) {
+                const p = products.find(function (x) { return x.id === id; });
+                if (p) window.copyRawText(formatFullScript(p), "คัดลอกสคริปต์ทั้งหมดแล้ว!");
             };
-            reader.readAsText(file);
-            e.target.value = '';
-        });
 
-        document.getElementById('manifest-preview').textContent = JSON.stringify(MANIFEST_DATA, null, 2);
-        document.getElementById('download-manifest-btn').addEventListener('click', () => {
-            const blob = new Blob([JSON.stringify(MANIFEST_DATA, null, 2)], { type: 'application/manifest+json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'manifest.json';
-            a.click();
-            showToast('ดาวน์โหลด manifest.json เรียบร้อย!');
-        });
+            // Product Detail Modal
+            const detailModal = document.getElementById("detail-modal");
+            const modalStatusSelect = document.getElementById("modal-status-select");
 
-        // Boot App
-        loadState();
-        renderInventory();
-        renderChecklist('worksheet-list', WORKSHEET_ITEMS);
-        renderChecklist('legal-list', LEGAL_ITEMS);
+            window.openProductModal = function (id) {
+                const p = products.find(function (x) { return x.id === id; });
+                if (!p) return;
+                activeModalId = id;
+                document.getElementById("modal-platform-badge").textContent = p.platform;
+                const stBadge = document.getElementById("modal-status-badge");
+                stBadge.textContent = p.status;
+                stBadge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full " + statusBadgeClass(p.status);
+                document.getElementById("modal-title").textContent = p.name;
+                modalStatusSelect.value = p.status;
+
+                const overlayHtml = p.overlay
+                    ? "<div class=\"p-3 rounded-xl bg-slate-800 text-white text-sm font-semibold text-center\">" + escapeHtml(p.overlay) + "</div>"
+                    : "";
+
+                document.getElementById("modal-body").innerHTML =
+                    "<div class=\"p-3.5 rounded-2xl bg-amber-50/80 border border-amber-100 space-y-1\">" +
+                        "<div class=\"text-xs font-bold text-amber-700\">Hook 3 วินาทีแรก</div>" +
+                        "<p class=\"text-sm text-slate-800 font-medium whitespace-pre-line\">" + escapeHtml(p.hook || "-") + "</p>" +
+                    "</div>" +
+                    "<div class=\"p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1\">" +
+                        "<div class=\"text-xs font-bold text-slate-700\">สคริปต์ 3 ช็อต (15 วินาที)</div>" +
+                        "<p class=\"text-sm text-slate-700 whitespace-pre-line leading-relaxed\">" + escapeHtml(p.script || "-") + "</p>" +
+                    "</div>" +
+                    overlayHtml +
+                    "<div class=\"p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1\">" +
+                        "<div class=\"text-xs font-bold text-slate-700\">แคปชันป้ายยา</div>" +
+                        "<p class=\"text-sm text-slate-700 whitespace-pre-line\">" + escapeHtml(p.caption || "-") + "</p>" +
+                    "</div>" +
+                    "<div class=\"p-3.5 rounded-2xl bg-shopee-50 border border-shopee-200 space-y-1\">" +
+                        "<div class=\"text-xs font-bold text-shopee-600\">คอมเมนต์ปักหมุด</div>" +
+                        "<p class=\"text-sm text-slate-700 whitespace-pre-line\">" + escapeHtml(p.pinned || "-") + "</p>" +
+                    "</div>";
+
+                detailModal.classList.remove("hidden");
+                detailModal.classList.add("flex");
+            };
+
+            document.getElementById("modal-close-btn").addEventListener("click", function () {
+                detailModal.classList.add("hidden");
+                detailModal.classList.remove("flex");
+                activeModalId = null;
+            });
+
+            modalStatusSelect.addEventListener("change", function (e) {
+                const p = products.find(function (x) { return x.id === activeModalId; });
+                if (!p) return;
+                p.status = e.target.value;
+                saveProducts();
+                renderInventory();
+                const stBadge = document.getElementById("modal-status-badge");
+                stBadge.textContent = p.status;
+                stBadge.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full " + statusBadgeClass(p.status);
+                showToast("เปลี่ยนสถานะเป็น \"" + p.status + "\" แล้ว");
+            });
+
+            document.getElementById("modal-copy-all-btn").addEventListener("click", function () {
+                if (activeModalId) window.copyProductScript(activeModalId);
+            });
+
+            // Add Product Modal
+            const addModal = document.getElementById("add-product-modal");
+            document.getElementById("open-add-modal-btn").addEventListener("click", function () {
+                addModal.classList.remove("hidden");
+                addModal.classList.add("flex");
+            });
+            ["close-add-modal-btn", "cancel-add-modal-btn"].forEach(function (id) {
+                document.getElementById(id).addEventListener("click", function () {
+                    addModal.classList.add("hidden");
+                    addModal.classList.remove("flex");
+                });
+            });
+
+            document.getElementById("add-product-form").addEventListener("submit", function (e) {
+                e.preventDefault();
+                const nameVal = document.getElementById("new-prod-name").value.trim();
+                if (!nameVal) {
+                    showToast("กรุณากรอกชื่อสินค้า", "error");
+                    return;
+                }
+                const newItem = {
+                    id: "prod-" + Date.now(),
+                    name: nameVal,
+                    platform: document.getElementById("new-prod-platform").value,
+                    status: document.getElementById("new-prod-status").value,
+                    hook: document.getElementById("new-prod-hook").value.trim(),
+                    script: document.getElementById("new-prod-script").value.trim(),
+                    caption: document.getElementById("new-prod-caption").value.trim(),
+                    pinned: document.getElementById("new-prod-pinned").value.trim(),
+                    createdAt: Date.now()
+                };
+                products.unshift(newItem);
+                saveProducts();
+                renderInventory();
+                e.target.reset();
+                addModal.classList.add("hidden");
+                addModal.classList.remove("flex");
+                showToast("เพิ่มสินค้าใหม่เข้าคลังเรียบร้อย!");
+            });
+
+            // Delete Confirm Modal
+            const confirmModal = document.getElementById("confirm-modal");
+            window.askDeleteProduct = function (id) {
+                pendingDeleteId = id;
+                confirmModal.classList.remove("hidden");
+                confirmModal.classList.add("flex");
+            };
+            document.getElementById("modal-delete-trigger").addEventListener("click", function () {
+                if (activeModalId) window.askDeleteProduct(activeModalId);
+            });
+            document.getElementById("confirm-cancel-btn").addEventListener("click", function () {
+                pendingDeleteId = null;
+                confirmModal.classList.add("hidden");
+                confirmModal.classList.remove("flex");
+            });
+            document.getElementById("confirm-delete-btn").addEventListener("click", function () {
+                if (!pendingDeleteId) return;
+                products = products.filter(function (p) { return p.id !== pendingDeleteId; });
+                saveProducts();
+                renderInventory();
+                confirmModal.classList.add("hidden");
+                confirmModal.classList.remove("flex");
+                detailModal.classList.add("hidden");
+                detailModal.classList.remove("flex");
+                pendingDeleteId = null;
+                showToast("ลบรายการเรียบร้อยแล้ว");
+            });
+
+            // ==========================================
+            // 6. TAB 2: SMART OFFLINE STUDIO ENGINE
+            // ==========================================
+            function runStudioEngine(shuffle) {
+                const product = document.getElementById("st-product").value.trim();
+                if (!product) {
+                    showToast("กรุณากรอกชื่อสินค้าก่อน", "error");
+                    return;
+                }
+                const creator = document.getElementById("st-creator").value.trim();
+                const platform = document.getElementById("st-platform").value;
+                const pain = document.getElementById("st-pain").value.trim() || "ปัญหาเดิมๆ ที่กวนใจ";
+                const benefit = document.getElementById("st-benefit").value.trim() || "ใช้งานง่าย คุ้มค่าเกินราคา";
+                const formula = document.getElementById("st-formula").value;
+                const notes = document.getElementById("st-notes").value.trim();
+
+                if (shuffle) {
+                    hookSetIndex = (hookSetIndex + 1) % HOOK_SETS.length;
+                }
+
+                const hooksArr = HOOK_SETS[hookSetIndex](product, pain, benefit);
+                const mainHook = hooksArr[0].replace(/^\d+\)\s*\[[^\]]+\]\s*/, "");
+
+                let formulaLabel = "ขยี้ปัญหา → โชว์ทางรอด → ชี้เป้าตะกร้า";
+                let scriptText = "";
+
+                if (formula === "secret_share") {
+                    formulaLabel = "รู้งี้ซื้อตั้งนานแล้ว → รีวิวจริงไม่อวย → ปักพิกัด";
+                    scriptText =
+                        "ช็อต 1 (0-3 วิ | เปิดด้วยคำคมป้ายยา): พูดเปิดคลิป \"" + mainHook + "\" พร้อมถือ " + product + " ชัดๆ เต็มเฟรม\n" +
+                        "ช็อต 2 (3-10 วิ | รีวิวจริงไม่อวย): สาธิตการใช้งานจริงให้เห็นจุดเด่นเรื่อง " + benefit + "\n" +
+                        "ช็อต 3 (10-15 วิ | ปักพิกัด): โชว์ผลลัพธ์หลังใช้ พร้อมชี้มือไปที่ตะกร้าซ้ายล่าง";
+                } else if (formula === "compare_value") {
+                    formulaLabel = "เทียบความคุ้ม → ทดสอบให้ดู → รีบกดก่อนหมด";
+                    scriptText =
+                        "ช็อต 1 (0-3 วิ | เปิดด้วยความคุ้ม): ขึ้นพาดหัวตัวใหญ่บนจอ \"" + mainHook + "\"\n" +
+                        "ช็อต 2 (3-10 วิ | ทดสอบให้ดู): เทียบให้เห็นชัดๆ ว่าแก้เรื่อง" + pain + " ได้จริง และ " + benefit + "\n" +
+                        "ช็อต 3 (10-15 วิ | เร่งตัดสินใจ): ชี้ตะกร้า บอกให้กดเช็กโค้ดส่งฟรีก่อนหมด";
+                } else if (formula === "unbox_real") {
+                    formulaLabel = "แกะกล่องใช้งานจริง 15 วิ → บอกข้อดี → ชี้เป้า";
+                    scriptText =
+                        "ช็อต 1 (0-3 วิ | แกะกล่องดึงดูด): เปิดกล่องหยิบ " + product + " ออกมาโชว์ทันที พร้อมพูด \"" + mainHook + "\"\n" +
+                        "ช็อต 2 (3-10 วิ | ลองใช้สดๆ): ทดลองใช้งานจริง เน้นให้เห็นจุดแข็งคือ " + benefit + "\n" +
+                        "ช็อต 3 (10-15 วิ | สรุปป้ายยา): สรุปสั้นๆ ว่าเหมาะกับใคร แล้วชี้เป้าตะกร้าสินค้า";
+                } else {
+                    formulaLabel = "ขยี้ปัญหา → โชว์ทางรอด → ชี้ตะกร้า (ขายดีสุด)";
+                    scriptText =
+                        "ช็อต 1 (0-3 วิ | ขยี้ปัญหา): ถ่ายให้เห็นสถานการณ์" + pain + " พร้อมพูด \"" + mainHook + "\"\n" +
+                        "ช็อต 2 (3-10 วิ | โชว์ทางรอด): หยิบ " + product + " มาใช้งานจริง โชว์จุดเด่น " + benefit + "\n" +
+                        "ช็อต 3 (10-15 วิ | ปิดการขาย): โชว์ผลลัพธ์ที่จบปัญหาได้จริง พร้อมชี้มือไปที่ตะกร้า";
+                }
+
+                const refInfo = creator ? " (แกะรอยจาก: " + creator + ")" : "";
+                const analysisText =
+                    "• สูตรที่ใช้: " + formulaLabel + refInfo + "\n" +
+                    "• จุดหยุดนิ้ว: เปิดด้วย \"" + pain + "\" ทำให้คนที่เจอปัญหาเดียวกันหยุดดูทันทีใน 3 วินาทีแรก\n" +
+                    "• จุดปิดการขาย: ย้ำความคุ้ม \"" + benefit + "\" และชี้เป้าตะกร้าซ้ายล่างแบบไม่ยัดเยียด";
+
+                const overlayText = "จบปัญหา" + pain + "! ด้วย " + product;
+                const tagPlatform = platform.replace(/\s+/g, "");
+                const extraNote = notes ? "\nหมายเหตุ: " + notes : "";
+                const captionText = mainHook + " จุดเด่นคือ" + benefit + " ใครกำลังเจอ" + pain + " กดเช็กโค้ดส่วนลดในตะกร้าได้เลยค่ะ #ป้ายยา #รีวิวของใช้ #" + tagPlatform + extraNote;
+                const pinnedText = "พิกัด " + product + " ของแท้ราคาโปรอยู่ในตะกร้าซ้ายล่างนะคะ กดเก็บโค้ดส่งฟรีก่อนสั่งได้เลยค่ะ";
+
+                lastStudioInput = { product: product, platform: platform };
+                lastStudioResult = {
+                    analysis: analysisText,
+                    hook: mainHook,
+                    script: scriptText,
+                    overlay: overlayText,
+                    caption: captionText,
+                    pinned: pinnedText
+                };
+
+                document.getElementById("res-analysis").textContent = analysisText;
+                document.getElementById("res-hook").textContent = hooksArr.join("\n");
+                document.getElementById("res-script").textContent = scriptText;
+                document.getElementById("res-overlay").textContent = overlayText;
+                document.getElementById("res-caption").textContent = captionText;
+                document.getElementById("res-pinned").textContent = pinnedText;
+
+                document.getElementById("st-empty").classList.add("hidden");
+                document.getElementById("st-result").classList.remove("hidden");
+                showToast(shuffle ? "สุ่มคำคมป้ายยาชุดใหม่แล้ว!" : "สร้างสคริปต์ 15 วิ เรียบร้อยแล้ว!");
+            }
+
+            document.getElementById("studio-form").addEventListener("submit", function (e) {
+                e.preventDefault();
+                runStudioEngine(false);
+            });
+
+            document.getElementById("st-shuffle-btn").addEventListener("click", function () {
+                runStudioEngine(true);
+            });
+
+            document.getElementById("st-save-btn").addEventListener("click", function () {
+                if (!lastStudioResult || !lastStudioInput) {
+                    showToast("กรุณากดสร้างสคริปต์ก่อนบันทึก", "error");
+                    return;
+                }
+                products.unshift({
+                    id: "prod-" + Date.now(),
+                    name: lastStudioInput.product,
+                    platform: lastStudioInput.platform,
+                    status: "ยังไม่ถ่าย",
+                    hook: lastStudioResult.hook,
+                    script: lastStudioResult.script,
+                    overlay: lastStudioResult.overlay,
+                    caption: lastStudioResult.caption,
+                    pinned: lastStudioResult.pinned,
+                    createdAt: Date.now()
+                });
+                saveProducts();
+                renderInventory();
+                showToast("บันทึกลงคลังสินค้าเรียบร้อย! ดูได้ที่แท็บ 1");
+                switchTab("inventory");
+            });
+
+            // ==========================================
+            // 7. TAB 3: CARTOON 4 FRAMES (OFFLINE) & WORKSHEETS
+            // ==========================================
+            document.getElementById("ct-generate-btn").addEventListener("click", function () {
+                const topic = document.getElementById("ct-topic").value.trim();
+                if (!topic) {
+                    showToast("กรุณากรอกหัวข้อหรือชื่อสินค้า", "error");
+                    return;
+                }
+                const title = "ตอน: ชีวิตเปลี่ยนเพราะ " + topic;
+                const summary = "เรื่องสั้น 4 เฟรม เล่าปัญหาใกล้ตัวแบบขำๆ น่ารัก แล้วปิดท้ายเนียนๆ ด้วยการป้ายยา " + topic;
+                const frames = [
+                    {
+                        no: "1",
+                        visual: "ตัวละครหลักทำหน้าเหนื่อยใจ เครียดกับปัญหาเกี่ยวกับ " + topic + " ในฉากบ้าน/ที่ทำงาน",
+                        dialogue: "โอ๊ย... ทำไมเรื่องแค่นี้มันถึงได้ยุ่งยากนักนะ!"
+                    },
+                    {
+                        no: "2",
+                        visual: "เพื่อนสนิทโผล่เข้ามาพร้อมรอยยิ้ม ยื่น " + topic + " ให้ดูใกล้ๆ มีแสงวิ้งวับ",
+                        dialogue: "ใจเย็นๆ ลองใช้ตัวนี้ดูสิ ชีวิตง่ายขึ้นเยอะเลย!"
+                    },
+                    {
+                        no: "3",
+                        visual: "ภาพโคลสอัปตอนตัวละครทดลองใช้ " + topic + " จริง เห็นผลลัพธ์ชัดเจนจนตาเป็นประกาย",
+                        dialogue: "เฮ้ย! มันดีขนาดนี้เลยเหรอ รู้งี้ใช้ตั้งนานแล้ว!"
+                    },
+                    {
+                        no: "4",
+                        visual: "ตัวละครยิ้มกว้าง ชูนิ้วชี้ลงไปที่มุมซ้ายล่าง (ตำแหน่งตะกร้าสินค้า) พร้อมข้อความโปรโมชัน",
+                        dialogue: "ใครเจอปัญหาเดียวกัน พิกัดอยู่ในตะกร้าซ้ายล่างนะ รีบกดก่อนหมด!"
+                    }
+                ];
+
+                document.getElementById("ct-title").textContent = title;
+                document.getElementById("ct-summary").textContent = summary;
+                document.getElementById("ct-frames").innerHTML = frames.map(function (f) {
+                    return (
+                        "<div class=\"p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5\">" +
+                            "<div class=\"text-xs font-bold text-purple-700\">เฟรมที่ " + f.no + "</div>" +
+                            "<p class=\"text-xs text-slate-600\"><b>ภาพ:</b> " + escapeHtml(f.visual) + "</p>" +
+                            "<p class=\"text-xs text-slate-800 bg-white p-2 rounded-xl border border-slate-100\"><b>บทพูด:</b> \"" + escapeHtml(f.dialogue) + "\"</p>" +
+                        "</div>"
+                    );
+                }).join("");
+
+                document.getElementById("ct-full-copy").textContent =
+                    title + "\n" + summary + "\n\n" +
+                    frames.map(function (f) {
+                        return "เฟรม " + f.no + "\nภาพ: " + f.visual + "\nบทพูด: " + f.dialogue;
+                    }).join("\n\n");
+
+                document.getElementById("ct-result").classList.remove("hidden");
+                showToast("สร้างพล็อตการ์ตูน 4 เฟรมเรียบร้อย!");
+            });
+
+            function renderChecklist(containerId, items) {
+                const el = document.getElementById(containerId);
+                el.innerHTML = items.map(function (item) {
+                    const checked = Boolean(checksState[item.id]);
+                    const labelCls = checked ? "line-through text-slate-400" : "text-slate-700";
+                    return (
+                        "<label class=\"flex items-start gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100 cursor-pointer hover:border-shopee-200 transition\">" +
+                            "<input type=\"checkbox\" " + (checked ? "checked" : "") + " onchange=\"window.toggleCheck('" + escapeHtml(item.id) + "', this.checked)\" class=\"mt-0.5 w-4 h-4 accent-shopee-500 rounded shrink-0\">" +
+                            "<span class=\"text-xs sm:text-sm " + labelCls + " leading-snug\">" + escapeHtml(item.label) + "</span>" +
+                        "</label>"
+                    );
+                }).join("");
+            }
+
+            window.toggleCheck = function (id, checked) {
+                checksState[id] = Boolean(checked);
+                saveChecks();
+                renderChecklist("worksheet-list", WORKSHEET_ITEMS);
+                renderChecklist("legal-list", LEGAL_ITEMS);
+            };
+
+            // ==========================================
+            // 8. TAB 4: EXPORT / IMPORT JSON & MANIFEST
+            // ==========================================
+            document.getElementById("export-json-btn").addEventListener("click", function () {
+                const payload = {
+                    products: products,
+                    checksState: checksState,
+                    exportedAt: new Date().toISOString()
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "affiliate-studio-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast("ส่งออกไฟล์สำรองข้อมูลเรียบร้อย!");
+            });
+
+            document.getElementById("import-json-input").addEventListener("change", function (e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = function (ev) {
+                    try {
+                        const parsed = JSON.parse(String(ev.target.result || "{}"));
+                        if (Array.isArray(parsed.products)) {
+                            products = parsed.products;
+                            saveProducts();
+                        } else if (Array.isArray(parsed)) {
+                            products = parsed;
+                            saveProducts();
+                        }
+                        if (parsed.checksState && typeof parsed.checksState === "object") {
+                            checksState = parsed.checksState;
+                            saveChecks();
+                        }
+                        renderInventory();
+                        renderChecklist("worksheet-list", WORKSHEET_ITEMS);
+                        renderChecklist("legal-list", LEGAL_ITEMS);
+                        showToast("นำเข้าข้อมูลสำเร็จเรียบร้อย!");
+                    } catch (err) {
+                        showToast("ไฟล์ JSON ไม่ถูกต้อง", "error");
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = "";
+            });
+
+            document.getElementById("manifest-preview").textContent = JSON.stringify(MANIFEST_DATA, null, 2);
+            document.getElementById("download-manifest-btn").addEventListener("click", function () {
+                const blob = new Blob([JSON.stringify(MANIFEST_DATA, null, 2)], { type: "application/manifest+json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "manifest.json";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast("ดาวน์โหลด manifest.json เรียบร้อย!");
+            });
+
+            // Boot Application
+            loadState();
+            renderInventory();
+            renderChecklist("worksheet-list", WORKSHEET_ITEMS);
+            renderChecklist("legal-list", LEGAL_ITEMS);
+        })();
     </script>
 </body>
 </html>
