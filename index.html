@@ -5,59 +5,214 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Affiliate Studio</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <meta name="theme-color" content="#ee4d2d" />
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #fff8f5; color: #1f2937; }
-    header { background: #ee4d2d; color: #fff; padding: 16px; }
-    main { max-width: 760px; margin: 0 auto; padding: 16px; }
-    .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
-    button { background: #ee4d2d; color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
-    input, textarea, select { width: 100%; box-sizing: border-box; margin: 6px 0 10px; padding: 8px; border: 1px solid #d1d5db; border-radius: 8px; }
+    :root { --bg:#fff8f5; --card:#fff; --brand:#ee4d2d; --text:#1f2937; --muted:#6b7280; --line:#e5e7eb; }
+    * { box-sizing:border-box; }
+    body { font-family:system-ui,-apple-system,sans-serif; margin:0; background:var(--bg); color:var(--text); }
+    header { background:var(--brand); color:#fff; padding:16px; position:sticky; top:0; z-index:10; }
+    header h1 { margin:0; font-size:20px; }
+    header small { opacity:.92; }
+    nav { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+    nav button { background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:6px 14px; font-weight:600; cursor:pointer; }
+    nav button.active { background:#fff; color:var(--brand); border-color:#fff; }
+    main { max-width:820px; margin:0 auto; padding:16px; }
+    .panel { display:none; }
+    .panel.active { display:block; }
+    .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:0 2px 10px rgba(0,0,0,.05); border:1px solid #f3e8e2; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
+    .stat { background:#fff; border-radius:12px; padding:12px; text-align:center; border:1px solid #f3e8e2; }
+    .stat b { display:block; font-size:20px; color:var(--brand); }
+    input, textarea, select { width:100%; margin:6px 0 10px; padding:10px; border:1px solid var(--line); border-radius:10px; font:inherit; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .btn { background:var(--brand); color:#fff; border:0; border-radius:10px; padding:9px 14px; font-weight:600; cursor:pointer; }
+    .btn.sec { background:#f3f4f6; color:var(--text); }
+    .btn.danger { background:#fee2e2; color:#991b1b; }
+    .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; background:#fff1ec; color:var(--brand); font-weight:600; }
+    .muted { color:var(--muted); font-size:13px; }
+    pre { white-space:pre-wrap; background:#fafafa; border:1px solid var(--line); padding:12px; border-radius:10px; font-family:inherit; margin:8px 0; }
   </style>
 </head>
 <body>
   <header>
-    <h1 style="margin:0;font-size:20px;">Affiliate Studio</h1>
+    <h1>Affiliate Studio</h1>
     <small>คลังสินค้า • สคริปต์ 3 ช็อต • บันทึกในเครื่องฟรี</small>
+    <nav>
+      <button class="active" data-tab="inventory" onclick="switchTab('inventory')">คลังสินค้า</button>
+      <button data-tab="studio" onclick="switchTab('studio')">สตูดิโอสคริปต์</button>
+      <button data-tab="backup" onclick="switchTab('backup')">สำรองข้อมูล / PWA</button>
+    </nav>
   </header>
+
   <main>
-    <div class="card">
-      <h3>เพิ่มสินค้าใหม่</h3>
-      <input id="pName" placeholder="ชื่อสินค้า เช่น เครื่องอบผ้าแห้งสนิท" />
-      <input id="pHook" placeholder="คำเปิด 3 วินาทีแรก (Hook)" />
-      <textarea id="pScript" rows="3" placeholder="ช็อต 1-3 สั้นๆ"></textarea>
-      <button onclick="addItem()">บันทึกลงเครื่อง</button>
-    </div>
-    <div id="list"></div>
+    <section id="tab-inventory" class="panel active">
+      <div class="stats" id="stats"></div>
+      <div class="card">
+        <h3 style="margin-top:0;">เพิ่มสินค้าใหม่</h3>
+        <input id="pName" placeholder="ชื่อสินค้า เช่น เครื่องอบผ้าแห้งสนิท" />
+        <select id="pPlatform">
+          <option value="Shopee Affiliate">Shopee Affiliate</option>
+          <option value="Thaimart Affiliate">Thaimart Affiliate</option>
+          <option value="TikTok / อื่นๆ">TikTok / อื่นๆ</option>
+        </select>
+        <input id="pHook" placeholder="คำเปิด 3 วินาทีแรก (Hook)" />
+        <textarea id="pScript" rows="3" placeholder="ช็อต 1-3 สั้นๆ"></textarea>
+        <button class="btn" onclick="addItem()">บันทึกลงเครื่อง</button>
+      </div>
+      <div id="list"></div>
+    </section>
+
+    <section id="tab-studio" class="panel">
+      <div class="card">
+        <h3 style="margin-top:0;">สร้างสคริปต์ 3 ช็อต (15 วินาที) อัตโนมัติ</h3>
+        <input id="sProduct" placeholder="ชื่อสินค้า เช่น บลูทูธชาร์จ-ฟังเพลงในรถ แบรนด์สีเหลือง" />
+        <input id="sPain" placeholder="ปัญหาที่คนเจอ เช่น รถรุ่นเก่าไม่มีบลูทูธ แบตชอบหมด" />
+        <input id="sBenefit" placeholder="จุดเด่น 1-2 ข้อ เช่น เสียบช่องจุดบุหรี่ได้ ชาร์จเร็ว" />
+        <button class="btn" onclick="generateScript()">สร้างสคริปต์ + แคปชัน</button>
+        <pre id="sOutput">กรอกข้อมูลด้านบนแล้วกด "สร้างสคริปต์ + แคปชัน"</pre>
+        <div class="row">
+          <button class="btn sec" onclick="copyStudio()">คัดลอกสคริปต์</button>
+          <button class="btn" onclick="saveStudioToList()">บันทึกลงคลังสินค้า</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-backup" class="panel">
+      <div class="card">
+        <h3 style="margin-top:0;">สำรองและย้ายข้อมูล (JSON)</h3>
+        <p class="muted">ข้อมูลถูกเก็บในเบราว์เซอร์เครื่องนี้ หากเปลี่ยนเครื่องหรือล้างข้อมูล ให้กดส่งออกเก็บไว้</p>
+        <div class="row">
+          <button class="btn" onclick="exportJson()">ส่งออกไฟล์ JSON</button>
+          <label class="btn sec" style="cursor:pointer;">
+            นำเข้าไฟล์ JSON <input type="file" accept=".json" style="display:none;" onchange="importJson(event)" />
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">ติดตั้งบนหน้าจอมือถือ</h3>
+        <p class="muted">iPhone (Safari): แชร์ → เพิ่มไปยังหน้าจอโฮม<br>Android (Chrome): เมนู ⋮ → เพิ่มลงในหน้าจอหลัก</p>
+      </div>
+    </section>
   </main>
+
   <script>
-    const KEY = "affiliate_studio_items_v1";
+    const KEY = "affiliate_studio_items_v2";
+    const STATUSES = ["ยังไม่ถ่าย", "ถ่ายแล้ว", "ลงคลิปแล้ว"];
     const defaults = [
-      { name: "เครื่องอบผ้าแห้งสนิท", hook: "หน้าฝนตากผ้าในบ้านทีไรเหม็นอับ ลองเครื่องนี้จบเลย!", script: "1) โชว์ผ้าชื้น 3 วิ 2) เปิดเครื่องทำงาน 7 วิ 3) จับผ้าแห้งฟูชี้ตะกร้า 5 วิ" },
-      { name: "บลูทูธชาร์จ-ฟังเพลงในรถ แบรนด์สีเหลือง", hook: "รถรุ่นเก่าไม่มีบลูทูธ แบตชอบหมด เสียบช่องจุดบุหรี่จบ!", script: "1) โชว์สายรก 3 วิ 2) เสียบตัวสีเหลือง+สายชาร์จ 7 วิ 3) ลองเปิดเพลงชี้ตะกร้า 5 วิ" }
+      { id: 1, name: "เครื่องอบผ้าแห้งสนิท", platform: "Shopee Affiliate", status: "ยังไม่ถ่าย", hook: "หน้าฝนตากผ้าในบ้านทีไรเหม็นอับ ลองเครื่องนี้จบเลย!", script: "1) โชว์ผ้าชื้น 3 วิ 2) เปิดเครื่องทำงาน 7 วิ 3) จับผ้าแห้งฟูชี้ตะกร้า 5 วิ" },
+      { id: 2, name: "บลูทูธชาร์จ-ฟังเพลงในรถ แบรนด์สีเหลือง", platform: "Shopee Affiliate", status: "ยังไม่ถ่าย", hook: "รถรุ่นเก่าไม่มีบลูทูธ แบตชอบหมด เสียบช่องจุดบุหรี่จบ!", script: "1) โชว์สายรก 3 วิ 2) เสียบตัวสีเหลือง+สายชาร์จ 7 วิ 3) ลองเปิดเพลงชี้ตะกร้า 5 วิ" }
     ];
+    let lastGenerated = null;
+
+    function switchTab(name) {
+      document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + name));
+    }
     function load() {
       const raw = localStorage.getItem(KEY);
-      if (!raw) { localStorage.setItem(KEY, JSON.stringify(defaults)); return defaults; }
-      return JSON.parse(raw);
+      if (!raw) { localStorage.setItem(KEY, JSON.stringify(defaults)); return [...defaults]; }
+      try { return JSON.parse(raw); } catch { return [...defaults]; }
     }
-    function render() {
-      const items = load();
-      document.getElementById("list").innerHTML = items.map((x, i) =>
-        `<div class="card"><strong>${i+1}. ${x.name}</strong><p>Hook: ${x.hook}</p><p>${x.script}</p></div>`
-      ).join("");
-    }
+    function save(items) { localStorage.setItem(KEY, JSON.stringify(items)); render(); }
     function addItem() {
       const name = document.getElementById("pName").value.trim();
       if (!name) return;
       const items = load();
       items.unshift({
+        id: Date.now(),
         name,
+        platform: document.getElementById("pPlatform").value,
+        status: "ยังไม่ถ่าย",
         hook: document.getElementById("pHook").value.trim() || "เปิดด้วยปัญหาที่คนอยากแก้",
-        script: document.getElementById("pScript").value.trim() || "ถ่าย 3 ช็อตสั้นๆ รวม 15 วินาที"
+        script: document.getElementById("pScript").value.trim() || "1) ปัญหา 3 วิ 2) ใช้งานจริง 7 วิ 3) ผลลัพธ์+ชี้เป้า 5 วิ"
       });
-      localStorage.setItem(KEY, JSON.stringify(items));
-      render();
+      document.getElementById("pName").value = "";
+      document.getElementById("pHook").value = "";
+      document.getElementById("pScript").value = "";
+      save(items);
+    }
+    function cycleStatus(id) {
+      const items = load().map(x => {
+        if (x.id !== id) return x;
+        const next = STATUSES[(STATUSES.indexOf(x.status) + 1) % STATUSES.length];
+        return { ...x, status: next };
+      });
+      save(items);
+    }
+    function removeItem(id) { save(load().filter(x => x.id !== id)); }
+    function copyText(text) { navigator.clipboard?.writeText(text); alert("คัดลอกแล้ว"); }
+
+    function generateScript() {
+      const name = document.getElementById("sProduct").value.trim() || "สินค้าแนะนำ";
+      const pain = document.getElementById("sPain").value.trim() || "เจอปัญหาเดิมซ้ำๆ";
+      const benefit = document.getElementById("sBenefit").value.trim() || "ใช้งานง่ายและคุ้มค่า";
+      const hook = `${pain} ลองดู ${name} ตัวนี้จบเลย!`;
+      const script = `1) ช็อต 1 (3 วิ): โชว์${pain}\n2) ช็อต 2 (7 วิ): ใช้งานจริง เน้น ${benefit}\n3) ช็อต 3 (5 วิ): โชว์ผลลัพธ์ + ชี้เป้าตะกร้า`;
+      const caption = `${hook} ${benefit} กดดูรายละเอียดและเช็กโปรในตะกร้าได้เลย (รีวิว/แนะนำสินค้า)`;
+      lastGenerated = { name, hook, script, caption };
+      document.getElementById("sOutput").textContent =
+        `Hook: ${hook}\n\n${script}\n\nแคปชัน: ${caption}\nคอมเมนต์ปักหมุด: พิกัด/เช็กราคาอยู่ตรงนี้ค่ะ`;
+    }
+    function copyStudio() { copyText(document.getElementById("sOutput").textContent); }
+    function saveStudioToList() {
+      if (!lastGenerated) generateScript();
+      const items = load();
+      items.unshift({
+        id: Date.now(),
+        name: lastGenerated.name,
+        platform: "Shopee Affiliate",
+        status: "ยังไม่ถ่าย",
+        hook: lastGenerated.hook,
+        script: `${lastGenerated.script}\nแคปชัน: ${lastGenerated.caption}`
+      });
+      save(items);
+      switchTab("inventory");
+    }
+    function exportJson() {
+      const blob = new Blob([localStorage.getItem(KEY) || "[]"], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "affiliate-studio-backup.json";
+      a.click();
+    }
+    function importJson(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data)) { save(data); alert("นำเข้าข้อมูลเรียบร้อย"); }
+        } catch { alert("ไฟล์ JSON ไม่ถูกต้อง"); }
+      };
+      reader.readAsText(file);
+    }
+    function render() {
+      const items = load();
+      const done = items.filter(x => x.status === "ลงคลิปแล้ว").length;
+      const shot = items.filter(x => x.status === "ถ่ายแล้ว").length;
+      document.getElementById("stats").innerHTML = `
+        <div class="stat"><b>${items.length}</b><span class="muted">ทั้งหมด</span></div>
+        <div class="stat"><b>${shot}</b><span class="muted">ถ่ายแล้ว</span></div>
+        <div class="stat"><b>${done}</b><span class="muted">ลงคลิปแล้ว</span></div>
+      `;
+      document.getElementById("list").innerHTML = items.map((x, i) => `
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${i + 1}. ${x.name}</strong>
+            <span class="badge">${x.status || "ยังไม่ถ่าย"}</span>
+          </div>
+          <div class="muted" style="margin:4px 0;">${x.platform || "Shopee Affiliate"}</div>
+          <p style="margin:6px 0;"><strong>Hook:</strong> ${x.hook}</p>
+          <pre>${x.script}</pre>
+          <div class="row">
+            <button class="btn sec" onclick="cycleStatus(${x.id})">เปลี่ยนสถานะ</button>
+            <button class="btn sec" onclick="copyText(${JSON.stringify(`${x.hook}\n${x.script}`)})">คัดลอก</button>
+            <button class="btn danger" onclick="removeItem(${x.id})">ลบ</button>
+          </div>
+        </div>
+      `).join("");
     }
     render();
   </script>
