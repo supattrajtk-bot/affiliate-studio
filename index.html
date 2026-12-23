@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>Affiliate Pro Studio</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Affiliate Studio" />
+  <meta name="theme-color" content="#EE4D2D" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Prompt', 'Inter', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#FFF5F2', 100: '#FFE8E0', 200: '#FFCBB8', 500: '#EE4D2D', 600: '#D73211' },
+            cream: '#FFFBF8'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #FFFBF8; color: #1E293B; -webkit-tap-highlight-color: transparent; padding-bottom: env(safe-area-inset-bottom); }
+    .card-shadow { box-shadow: 0 4px 20px -2px rgba(238, 77, 45, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04); }
+    .nav-active { background: #EE4D2D; color: #fff; box-shadow: 0 4px 12px rgba(238, 77, 45, 0.25); }
+    .m-active { color: #EE4D2D; font-weight: 700; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-8">
+
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-2xl shadow-xl"></div>
+
+  <header class="bg-white/95 backdrop-blur border-b border-brand-100 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="headerIconFallback" class="w-10 h-10 rounded-2xl shadow bg-brand-500 text-white flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-camera-retro text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">Affiliate Pro Studio</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500">AI Scan, Production Brief, Real-Asset Lock &amp; SRT/VO</p>
+        </div>
+      </div>
+      <span id="storageBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> พร้อมใช้งาน
+      </span>
+    </div>
+
+    <div class="hidden md:block border-t border-slate-100 bg-white">
+      <div class="max-w-6xl mx-auto px-4 py-2 grid grid-cols-5 gap-2">
+        <button type="button" data-tab="scan" class="tab-btn py-2 px-3 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 nav-active">
+          <i class="fa-solid fa-camera"></i><span>ถ่ายรูปให้ AI สืบค้น</span>
+        </button>
+        <button type="button" data-tab="production" class="tab-btn py-2 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-brand-50 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-video"></i><span>สตูดิโอผลิต 9 Shot</span>
+        </button>
+        <button type="button" data-tab="viral" class="tab-btn py-2 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-brand-50 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-fire"></i><span>3 Secret Hooks</span>
+        </button>
+        <button type="button" data-tab="inventory" class="tab-btn py-2 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-brand-50 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-boxes-stacked"></i><span>คลังสินค้า</span>
+        </button>
+        <button type="button" data-tab="pwa" class="tab-btn py-2 px-3 rounded-xl text-sm font-semibold text-slate-600 hover:bg-brand-50 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-shield-halved"></i><span>ตั้งค่า/สำรอง</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto w-full px-4 py-5 flex-1 space-y-5">
+    <section id="view-scan" class="space-y-5">
+      <div class="bg-white rounded-3xl p-5 card-shadow border border-brand-100/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">ถ่ายรูปสินค้าให้ AI วิเคราะห์ &amp; กรอกข้อมูลอัตโนมัติ</h2>
+            <p class="text-xs text-slate-500">ถ่ายรูปจากกล้องหรือเลือกรูป แล้วให้ AI สืบค้นชื่อสินค้า ประโยชน์ จุดเด่น และกลุ่มเป้าหมาย มากรอกลงฟอร์ม</p>
+          </div>
+          <button type="button" id="btnGoSettings" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">
+            <i class="fa-solid fa-key mr-1"></i> ตั้งค่า API Key
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <div class="space-y-3">
+            <div class="aspect-square max-h-80 w-full rounded-2xl bg-slate-50 border-2 border-dashed border-brand-200 flex flex-col items-center justify-center overflow-hidden p-4 text-center">
+              <img id="scanPreview" class="hidden w-full h-full object-contain rounded-xl" alt="ตัวอย่างรูปสินค้า" />
+              <div id="scanPlaceholder" class="space-y-2 text-slate-400">
+                <i class="fa-solid fa-camera text-4xl text-brand-500/60"></i>
+                <p class="text-xs">แตะปุ่มด้านล่างเพื่อถ่ายรูปสินค้าหรือเลือกรูปจากอัลบั้ม</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="py-3 px-4 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-xs sm:text-sm font-bold text-center cursor-pointer shadow-lg shadow-orange-200 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-camera"></i> ถ่ายรูปสินค้า
+                <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+              </label>
+              <label class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold text-center cursor-pointer transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-image"></i> เลือกรูปจากเครื่อง
+                <input id="galleryInput" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="space-y-3 bg-cream rounded-2xl p-4 border border-brand-100">
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-slate-700">1. สถานะคีย์ Gemini AI</div>
+              <p id="apiStatusText" class="text-xs text-slate-500">ยังไม่ได้ใส่ API Key (ไปใส่ได้ที่แท็บ ตั้งค่า/สำรอง)</p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-semibold text-slate-700">ข้อมูลเพิ่มเติมช่วย AI (ไม่บังคับ)</label>
+              <input id="scanHint" type="text" placeholder="เช่น ยี่ห้อ/รุ่นที่เห็นบนกล่อง หรือราคา" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm outline-none" />
+            </div>
+
+            <button type="button" id="btnAnalyzeAI" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-magnifying-glass"></i> ให้ AI สืบค้นข้อมูล &amp; กรอกฟอร์มอัตโนมัติ
+            </button>
+
+            <div id="scanLoading" class="hidden text-center py-3 text-xs font-semibold text-brand-600">
+              <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> กำลังวิเคราะห์รูปสินค้า...
+            </div>
+
+            <div id="scanResultBox" class="hidden p-3.5 rounded-2xl bg-white border border-emerald-200 space-y-2 text-xs text-slate-700">
+              <div class="font-bold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i> กรอกข้อมูลลงฟอร์ม 9 Shot ให้แล้ว</div>
+              <div id="scanSummary" class="space-y-1"></div>
+              <button type="button" id="btnGoToProd" class="w-full mt-2 py-2.5 rounded-xl bg-brand-500 text-white font-bold">ไปตรวจฟอร์ม &amp; กดสร้าง 9 Shot</button>
+            </div>
+
+            <div class="pt-2 border-t border-brand-100/80 space-y-1 text-[11px] text-slate-500">
+              <p>ทางลัดกรณีไม่มี API Key: กดคัดลอก Prompt แล้วส่งคู่กับรูปในแชท AI ได้เลย</p>
+              <button type="button" id="btnCopyVisionPrompt" class="mt-1 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-semibold">คัดลอก Prompt วิเคราะห์ภาพ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-production" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 card-shadow border border-brand-100/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">ตั้งค่าการผลิตโฆษณาสินค้า (Commercial Brief)</h2>
+            <p class="text-xs text-slate-500">แยก Prompt ภาพ/คลิปจริง, ซับไตเติล (.srt) และบทพากย์เสียง</p>
+          </div>
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+            <input type="checkbox" id="facelessMode" class="accent-brand-500 w-4 h-4" />
+            <span class="text-xs font-semibold text-amber-800">โหมดคนขี้อาย (ไม่ออกหน้ากล้อง / POV)</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อสินค้า *</label>
+            <input id="pName" type="text" placeholder="เช่น เครื่องอบผ้าแห้งสนิท พับได้" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ปัญหาลูกค้า</label>
+            <input id="pPain" type="text" placeholder="เช่น หน้าฝนผ้าเหม็นอับ แห้งช้า" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">จุดเด่น/ประโยชน์/วัสดุจริง</label>
+            <input id="pDetail" type="text" placeholder="เช่น สีขาวมินิมอล ผ้าใบกันน้ำ ซิปหน้า" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">กลุ่มเป้าหมาย</label>
+            <input id="pTarget" type="text" placeholder="เช่น คนอยู่หอ แม่บ้าน คนทำงาน" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">แหล่งภาพ/คลิปจริงที่มี</label>
+            <input id="pAssets" type="text" placeholder="เช่น คลิปเปิดเครื่อง.mp4, รูปพับเก็บ.jpg" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">อัตราส่วนภาพ</label>
+              <select id="pRatio" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none">
+                <option value="9:16">9:16</option>
+                <option value="1:1">1:1</option>
+                <option value="16:9">16:9</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">แพลตฟอร์ม</label>
+              <select id="pPlatform" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none">
+                <option value="Shopee Affiliate">Shopee</option>
+                <option value="TikTok Shop">TikTok</option>
+                <option value="Reels / Shorts">Reels/Shorts</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button type="button" id="btnGenerate" class="px-6 py-3 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold shadow-lg shadow-orange-200 transition">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> สร้างชุดผลิตโฆษณา 9 Shot
+          </button>
+          <button type="button" id="btnSaveInv" class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition">
+            <i class="fa-solid fa-floppy-disk mr-1.5"></i> บันทึกลงคลังสินค้า
+          </button>
+        </div>
+      </div>
+
+      <div id="prodOutputs" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 space-y-2">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm font-bold text-slate-800">Motion Prompts (NO TEXT)</h3>
+            <button type="button" data-copy-target="outMotion" class="copy-btn text-xs font-semibold text-brand-500">คัดลอก</button>
+          </div>
+          <pre id="outMotion" class="p-4 rounded-2xl bg-slate-900 text-amber-200 text-xs leading-relaxed max-h-72 overflow-y-auto"></pre>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 space-y-2">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-800">บทพากย์ &amp; ซับไตเติล (.srt)</h3>
+            <div class="flex gap-2">
+              <button type="button" data-copy-target="outVO" class="copy-btn px-3 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">คัดลอก VO</button>
+              <button type="button" id="btnDownloadSRT" class="px-3 py-1 rounded-xl bg-brand-50 text-brand-600 text-xs font-semibold">โหลด .srt</button>
+            </div>
+          </div>
+          <pre id="outVO" class="p-4 rounded-2xl bg-slate-900 text-rose-200 text-xs leading-relaxed max-h-72 overflow-y-auto"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-viral" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 card-shadow border border-brand-100 space-y-4">
+        <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <h2 class="text-base font-bold text-slate-800">3 Secret Hooks</h2>
+          <button type="button" id="btnShuffleViral" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-xs font-bold">สุ่มชุดใหม่</button>
+        </div>
+        <div id="viralOutput" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <section id="view-inventory" class="hidden space-y-4">
+      <div id="invList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <section id="view-pwa" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-5 card-shadow border border-brand-100 space-y-3">
+        <h2 class="text-base font-bold text-slate-800">ตั้งค่า Gemini API Key</h2>
+        <div class="flex flex-wrap gap-2">
+          <input id="geminiKeyInput" type="password" placeholder="วาง Gemini API Key..." class="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none" />
+          <button type="button" id="btnSaveApiKey" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">บันทึกคีย์</button>
+          <button type="button" id="btnClearApiKey" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-sm font-semibold">ล้างคีย์</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-brand-100 z-30 px-1 py-2 grid grid-cols-5 gap-1 shadow-lg">
+    <button type="button" data-tab="scan" class="m-btn flex flex-col items-center text-[10px] gap-1 m-active"><i class="fa-solid fa-camera text-base"></i><span>สแกน AI</span></button>
+    <button type="button" data-tab="production" class="m-btn flex flex-col items-center text-[10px] gap-1 text-slate-500"><i class="fa-solid fa-video text-base"></i><span>ผลิต</span></button>
+    <button type="button" data-tab="viral" class="m-btn flex flex-col items-center text-[10px] gap-1 text-slate-500"><i class="fa-solid fa-fire text-base"></i><span>Hooks</span></button>
+    <button type="button" data-tab="inventory" class="m-btn flex flex-col items-center text-[10px] gap-1 text-slate-500"><i class="fa-solid fa-boxes-stacked text-base"></i><span>คลัง</span></button>
+    <button type="button" data-tab="pwa" class="m-btn flex flex-col items-center text-[10px] gap-1 text-slate-500"><i class="fa-solid fa-gear text-base"></i><span>ตั้งค่า</span></button>
+  </nav>
+
+  <script>
+    (function () {
+      var KEY = 'affiliate_pro_v5_items';
+      var API_KEY_STORE = 'affiliate_pro_gemini_key';
+      var items = [];
+      var lastProd = null;
+      var latestSRT = '';
+      var latestHooks = ['', '', ''];
+      var currentImageBase64 = '';
+      var currentImageMime = 'image/jpeg';
+
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window.__t);
+        window.__t = setTimeout(function () { el.classList.add('hidden'); }, 2500);
+      }
+
+      function getApiKey() {
+        try { return (localStorage.getItem(API_KEY_STORE) || '').trim(); } catch (e) { return ''; }
+      }
+
+      function updateApiStatus() {
+        var k = getApiKey();
+        var st = document.getElementById('apiStatusText');
+        var inp = document.getElementById('geminiKeyInput');
+        if (inp && k) inp.value = k;
+        st.textContent = k ? 'พร้อมใช้งานแล้ว (บันทึกคีย์ในเครื่องแล้ว)' : 'ยังไม่ได้ใส่ API Key (ไปใส่ได้ที่แท็บ ตั้งค่า/สำรอง)';
+        st.className = k ? 'text-xs font-semibold text-emerald-700' : 'text-xs text-slate-500';
+      }
+
+      function switchTab(name) {
+        ['scan', 'production', 'viral', 'inventory', 'pwa'].forEach(function (t) {
+          document.getElementById('view-' + t).classList.toggle('hidden', t !== name);
+        });
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          var a = b.dataset.tab === name;
+          b.classList.toggle('nav-active', a);
+          b.classList.toggle('text-slate-600', !a);
+        });
+        document.querySelectorAll('.m-btn').forEach(function (b) {
+          var a = b.dataset.tab === name;
+          b.classList.toggle('m-active', a);
+          b.classList.toggle('text-slate-500', !a);
+        });
+        if (name === 'inventory') renderInv();
+        if (name === 'viral') generateViral();
+        updateApiStatus();
+      }
+
+      function handleImageSelect(file) {
+        if (!file) return;
+        currentImageMime = file.type || 'image/jpeg';
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          var url = e.target.result || '';
+          var img = document.getElementById('scanPreview');
+          img.src = url;
+          img.classList.remove('hidden');
+          document.getElementById('scanPlaceholder').classList.add('hidden');
+          currentImageBase64 = url.split(',')[1] || '';
+          document.getElementById('pAssets').value = file.name || 'product-photo.jpg';
+          toast('เลือกรูปเรียบร้อย พร้อมให้ AI วิเคราะห์');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function analyzeProductWithAI() {
+        var apiKey = getApiKey();
+        if (!apiKey) { toast('กรุณาใส่ Gemini API Key ก่อนค่ะ'); switchTab('pwa'); return; }
+        if (!currentImageBase64) { toast('กรุณาถ่ายรูปหรือเลือกรูปสินค้าก่อนค่ะ'); return; }
+        var hint = (document.getElementById('scanHint').value || '').trim();
+        document.getElementById('scanLoading').classList.remove('hidden');
+        var prompt = 'วิเคราะห์รูปสินค้านี้และตอบเป็น JSON เท่านั้น: {"name":"ชื่อสินค้า","pain":"ปัญหาที่ช่วยแก้","detail":"ประโยชน์และวัสดุจริง","target":"กลุ่มเป้าหมาย"}' + (hint ? ' ข้อมูลเพิ่ม: ' + hint : '');
+        fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: currentImageMime, data: currentImageBase64 } }] }],
+            generationConfig: { response_mime_type: 'application/json' }
+          })
+        })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          document.getElementById('scanLoading').classList.add('hidden');
+          var raw = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts && d.candidates[0].content.parts[0] && d.candidates[0].content.parts[0].text;
+          if (!raw) { toast('AI ไม่ตอบกลับ'); return; }
+          var p = JSON.parse(raw.replace(/```json|```/g, '').trim());
+          if (p.name) document.getElementById('pName').value = p.name;
+          if (p.pain) document.getElementById('pPain').value = p.pain;
+          if (p.detail) document.getElementById('pDetail').value = p.detail;
+          if (p.target) document.getElementById('pTarget').value = p.target;
+          document.getElementById('scanSummary').innerHTML = '<div><b>ชื่อ:</b> ' + (p.name || '-') + '</div><div><b>ปัญหา:</b> ' + (p.pain || '-') + '</div><div><b>จุดเด่น:</b> ' + (p.detail || '-') + '</div>';
+          document.getElementById('scanResultBox').classList.remove('hidden');
+          toast('กรอกข้อมูลลงฟอร์มแล้ว');
+        })
+        .catch(function () {
+          document.getElementById('scanLoading').classList.add('hidden');
+          toast('เรียก API ไม่สำเร็จ');
+        });
+      }
+
+      function generateProduction() {
+        var name = (document.getElementById('pName').value || '').trim() || 'สินค้าขายดี';
+        var pain = (document.getElementById('pPain').value || '').trim() || 'ปัญหาการใช้งานทั่วไป';
+        var detail = (document.getElementById('pDetail').value || '').trim() || 'รูปทรงและสีตามของจริง';
+        var assets = (document.getElementById('pAssets').value || '').trim() || 'ใช้ภาพ/คลิปจริง';
+        var shots = [
+          [3, pain, 'เบื่อไหมคะ เวลาเจอ' + pain],
+          [4, 'แก้ไม่จบสักที', 'ลองดูตัวช่วยที่แก้ได้ตรงจุด'],
+          [3, name, 'นี่คือ ' + name + ' ค่ะ'],
+          [3, detail, 'จุดเด่นคือ ' + detail],
+          [4, 'ใช้งานจริง', 'สาธิตจากของจริงในคลิป'],
+          [3, 'ผลลัพธ์ชัด', 'เห็นความต่างได้ทันที'],
+          [3, 'คุ้มค่า', 'จบปัญหาได้ในชิ้นเดียว'],
+          [4, 'จิ้มตะกร้า', 'กดดูพิกัดในตะกร้าด้านล่าง'],
+          [3, name, 'เช็กโปรโมชันก่อนได้เลยค่ะ']
+        ];
+        var t = 0, srt = [], vo = [], motion = [];
+        shots.forEach(function (s, i) {
+          var s0 = t, s1 = t + s[0]; t = s1;
+          var pad = function (n) { return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0') + ',000'; };
+          srt.push((i + 1) + '\n00:' + pad(s0) + ' --> 00:' + pad(s1) + '\n' + s[1] + ' — ' + s[2]);
+          vo.push('[' + s0 + 's-' + s1 + 's] ' + s[1] + ' | ' + s[2]);
+          motion.push('Shot ' + (i + 1) + ' (' + s[0] + 's) Ref:' + assets + ' NEGATIVE: text, subtitles, logo, watermark');
+        });
+        latestSRT = srt.join('\n\n');
+        document.getElementById('outMotion').textContent = motion.join('\n');
+        document.getElementById('outVO').textContent = vo.join('\n');
+        document.getElementById('prodOutputs').classList.remove('hidden');
+        lastProd = { id: Date.now(), name: name, pain: pain, script: motion.join('\n') };
+        toast('สร้าง Motion Prompt และ .srt แล้ว');
+      }
+
+      function generateViral() {
+        var name = (document.getElementById('pName').value || '').trim() || 'สินค้าตัวนี้';
+        latestHooks = [
+          'หยุดดูก่อน! ' + name + ' แก้เรื่องนี้ได้ไวกว่าที่คิด',
+          'ใครยังเจอปัญหานี้อยู่ ลองดู ' + name + ' ก่อนตัดสินใจ',
+          'อย่าเพิ่งซื้อของแพง ถ้ายังไม่เห็น ' + name + ' ตัวนี้'
+        ];
+        document.getElementById('viralOutput').innerHTML = latestHooks.map(function (h, i) {
+          return '<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2"><div class="text-xs font-bold text-brand-600">Hook ' + (i + 1) + '</div><p class="text-xs text-slate-700">' + h + '</p></div>';
+        }).join('');
+      }
+
+      function renderInv() {
+        var el = document.getElementById('invList');
+        el.innerHTML = items.length ? items.map(function (x) {
+          return '<div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100"><strong>' + x.name + '</strong><p class="text-xs text-slate-500 mt-1">' + x.pain + '</p></div>';
+        }).join('') : '<div class="col-span-full bg-white p-6 rounded-2xl text-center text-xs text-slate-400">ยังไม่มีรายการที่บันทึก</div>';
+      }
+
+      document.querySelectorAll('.tab-btn, .m-btn').forEach(function (b) { b.addEventListener('click', function () { switchTab(b.dataset.tab); }); });
+      document.getElementById('cameraInput').addEventListener('change', function (e) { handleImageSelect(e.target.files[0]); });
+      document.getElementById('galleryInput').addEventListener('change', function (e) { handleImageSelect(e.target.files[0]); });
+      document.getElementById('btnAnalyzeAI').addEventListener('click', analyzeProductWithAI);
+      document.getElementById('btnGoToProd').addEventListener('click', function () { switchTab('production'); });
+      document.getElementById('btnGoSettings').addEventListener('click', function () { switchTab('pwa'); });
+      document.getElementById('btnCopyVisionPrompt').addEventListener('click', function () {
+        navigator.clipboard && navigator.clipboard.writeText('ช่วยดูรูปสินค้านี้แล้วสรุป: 1) ชื่อสินค้า 2) ปัญหาที่แก้ได้ 3) จุดเด่น/วัสดุ 4) กลุ่มเป้าหมาย');
+        toast('คัดลอก Prompt แล้ว');
+      });
+      document.getElementById('btnSaveApiKey').addEventListener('click', function () {
+        var v = document.getElementById('geminiKeyInput').value.trim();
+        if (!v) return;
+        try { localStorage.setItem(API_KEY_STORE, v); } catch (e) {}
+        updateApiStatus();
+        toast('บันทึกคีย์แล้ว');
+      });
+      document.getElementById('btnClearApiKey').addEventListener('click', function () {
+        try { localStorage.removeItem(API_KEY_STORE); } catch (e) {}
+        document.getElementById('geminiKeyInput').value = '';
+        updateApiStatus();
+        toast('ล้างคีย์แล้ว');
+      });
+      document.getElementById('btnGenerate').addEventListener('click', generateProduction);
+      document.getElementById('btnShuffleViral').addEventListener('click', generateViral);
+      document.getElementById('btnSaveInv').addEventListener('click', function () {
+        if (!lastProd) { toast('กดสร้าง 9 Shot ก่อนค่ะ'); return; }
+        items.unshift(lastProd);
+        try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {}
+        toast('บันทึกลงคลังแล้ว');
+        switchTab('inventory');
+      });
+      document.getElementById('btnDownloadSRT').addEventListener('click', function () {
+        if (!latestSRT) return;
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([latestSRT], { type: 'text/plain;charset=utf-8' }));
+        a.download = 'captions-9shot.srt';
+        a.click();
+      });
+      document.querySelectorAll('.copy-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var txt = document.getElementById(b.dataset.copyTarget).textContent;
+          navigator.clipboard && navigator.clipboard.writeText(txt);
+          toast('คัดลอกแล้ว');
+        });
+      });
+
+      try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { items = []; }
+      updateApiStatus();
+      generateViral();
+    })();
+  </script>
+</body>
+</html>
