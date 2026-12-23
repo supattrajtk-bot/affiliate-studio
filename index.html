@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>Affiliate Pro Studio</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Affiliate Studio" />
+  <meta name="theme-color" content="#EE4D2D" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Prompt', 'Inter', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#FFF5F2', 100: '#FFE8E0', 200: '#FFCBB8', 500: '#EE4D2D', 600: '#D73211' },
+            cream: '#FFFBF8'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #FFFBF8; color: #1E293B; -webkit-tap-highlight-color: transparent; padding-bottom: env(safe-area-inset-bottom); }
+    .card-shadow { box-shadow: 0 4px 20px -2px rgba(238, 77, 45, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04); }
+    .nav-active { background: #EE4D2D; color: #fff; box-shadow: 0 4px 12px rgba(238, 77, 45, 0.25); }
+    .m-active { color: #EE4D2D; font-weight: 700; }
+    .plat-active { background: #EE4D2D; color: #fff; border-color: #EE4D2D; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 md:pb-8">
+
+  <div id="toast" role="status" aria-live="polite" class="fixed top-4 right-4 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-2xl shadow-xl max-w-sm"></div>
+
+  <header class="bg-white/95 backdrop-blur border-b border-brand-100 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl shadow bg-brand-500 text-white flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-camera-retro text-lg"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-800 leading-tight">Affiliate Pro Studio</h1>
+          <p class="text-[11px] sm:text-xs text-slate-500">AI Scan • Multi-Platform 9 Shot • Basket/SEO • Disclosure</p>
+        </div>
+      </div>
+      <span id="storageBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> พร้อมใช้งาน
+      </span>
+    </div>
+
+    <div class="hidden md:block border-t border-slate-100 bg-white">
+      <div class="max-w-6xl mx-auto px-4 py-2 grid grid-cols-6 gap-2">
+        <button type="button" data-tab="scan" class="tab-btn py-2 px-2 rounded-xl text-xs lg:text-sm font-semibold transition flex items-center justify-center gap-1.5 nav-active">
+          <i class="fa-solid fa-camera"></i><span>สแกนสินค้า</span>
+        </button>
+        <button type="button" data-tab="production" class="tab-btn py-2 px-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-600 hover:bg-brand-50 transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-video"></i><span>ผลิต 9 Shot</span>
+        </button>
+        <button type="button" data-tab="seo" class="tab-btn py-2 px-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-600 hover:bg-brand-50 transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-hashtag"></i><span>ตะกร้า/SEO</span>
+        </button>
+        <button type="button" data-tab="viral" class="tab-btn py-2 px-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-600 hover:bg-brand-50 transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-fire"></i><span>3 Hooks</span>
+        </button>
+        <button type="button" data-tab="inventory" class="tab-btn py-2 px-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-600 hover:bg-brand-50 transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-boxes-stacked"></i><span>คลังสินค้า</span>
+        </button>
+        <button type="button" data-tab="pwa" class="tab-btn py-2 px-2 rounded-xl text-xs lg:text-sm font-semibold text-slate-600 hover:bg-brand-50 transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-shield-halved"></i><span>ตั้งค่า/สำรอง</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto w-full px-4 py-5 flex-1 space-y-5">
+
+    <!-- TAB 0: AI CAMERA SCAN -->
+    <section id="view-scan" class="space-y-5">
+      <div class="bg-white rounded-3xl p-5 card-shadow border border-brand-100/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">ถ่ายรูปสินค้าให้ AI วิเคราะห์ &amp; กรอกข้อมูลอัตโนมัติ</h2>
+            <p class="text-xs text-slate-500">ใช้ Gemini Free Tier API ของคุณ หรือคัดลอก Prompt ไปวางในแชท AI ฟรีได้โดยไม่เสียค่าใช้จ่าย</p>
+          </div>
+          <button type="button" id="btnGoSettings" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">
+            <i class="fa-solid fa-key mr-1"></i> ตั้งค่า API Key
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+          <div class="space-y-3">
+            <div class="aspect-square max-h-80 w-full rounded-2xl bg-slate-50 border-2 border-dashed border-brand-200 flex flex-col items-center justify-center overflow-hidden p-4 text-center">
+              <img id="scanPreview" class="hidden w-full h-full object-contain rounded-xl" alt="ตัวอย่างรูปสินค้า" />
+              <div id="scanPlaceholder" class="space-y-2 text-slate-400">
+                <i class="fa-solid fa-camera text-4xl text-brand-500/60"></i>
+                <p class="text-xs">แตะปุ่มด้านล่างเพื่อถ่ายรูปสินค้าหรือเลือกรูปจากอัลบั้ม</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="py-3 px-4 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-xs sm:text-sm font-bold text-center cursor-pointer shadow-lg shadow-orange-200 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-camera"></i> ถ่ายรูปสินค้า
+                <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden" />
+              </label>
+              <label class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold text-center cursor-pointer transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-image"></i> เลือกรูปจากเครื่อง
+                <input id="galleryInput" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div class="space-y-3 bg-cream rounded-2xl p-4 border border-brand-100">
+            <div class="space-y-1">
+              <div class="text-xs font-bold text-slate-700">1. สถานะคีย์ Gemini AI</div>
+              <p id="apiStatusText" class="text-xs text-slate-500">ยังไม่ได้ใส่ API Key (ไปใส่ได้ที่แท็บ ตั้งค่า/สำรอง)</p>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="scanHint" class="block text-xs font-semibold text-slate-700">ข้อมูลเพิ่มเติมช่วย AI (ไม่บังคับ)</label>
+              <input id="scanHint" type="text" placeholder="เช่น ยี่ห้อ/รุ่น/ความจุที่เห็นบนกล่อง" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm outline-none" />
+            </div>
+
+            <button type="button" id="btnAnalyzeAI" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-magnifying-glass"></i> ให้ AI วิเคราะห์ &amp; กรอกฟอร์มอัตโนมัติ
+            </button>
+
+            <div id="scanLoading" class="hidden text-center py-3 text-xs font-semibold text-brand-600">
+              <i class="fa-solid fa-spinner fa-spin mr-1.5"></i> กำลังวิเคราะห์รูปสินค้า...
+            </div>
+
+            <div id="scanErrorBox" class="hidden p-3 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-700"></div>
+
+            <div id="scanResultBox" class="hidden p-3.5 rounded-2xl bg-white border border-emerald-200 space-y-2 text-xs text-slate-700">
+              <div class="font-bold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i> กรอกข้อมูลลงฟอร์มและชุดปักตะกร้าให้แล้ว</div>
+              <div id="scanSummary" class="space-y-1"></div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" id="btnGoToProd" class="py-2.5 rounded-xl bg-brand-500 text-white font-bold">ไปสร้าง 9 Shot</button>
+                <button type="button" id="btnGoToSEO" class="py-2.5 rounded-xl bg-slate-800 text-white font-bold">ไปดูตะกร้า/SEO</button>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-brand-100/80 space-y-1 text-[11px] text-slate-500">
+              <p>ทางลัดฟรี 100% กรณีไม่มี API Key: คัดลอก Prompt แล้วส่งคู่กับรูปในแชท AI</p>
+              <button type="button" id="btnCopyVisionPrompt" class="mt-1 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 font-semibold">คัดลอก Prompt วิเคราะห์ภาพ</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: PRODUCTION STUDIO -->
+    <section id="view-production" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 card-shadow border border-brand-100/80 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">ตั้งค่าการผลิตโฆษณาแยกตามแพลตฟอร์ม</h2>
+            <p class="text-xs text-slate-500">กรอกข้อมูลสินค้าครั้งเดียว แล้วสลับสร้างคลิปคนละมุมสำหรับ Shopee / TikTok / Reels</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer">
+              <input type="checkbox" id="facelessMode" class="accent-brand-500 w-4 h-4" />
+              <span class="text-xs font-semibold text-amber-800">โหมดคนขี้อาย (POV)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 cursor-pointer">
+              <input type="checkbox" id="disclosureToggle" checked class="accent-sky-600 w-4 h-4" />
+              <span class="text-xs font-semibold text-sky-800">เปิดเผยสถานะ Affiliate</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-700 mr-1">เลือกแพลตฟอร์ม (สลับเพื่อเปลี่ยนมุมคลิป):</span>
+          <button type="button" data-plat="Shopee Affiliate" class="plat-pill px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold transition plat-active">Shopee Affiliate (เน้นตรงปก/การใช้งาน)</button>
+          <button type="button" data-plat="TikTok Shop" class="plat-pill px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold transition">TikTok Shop (เน้นเปิดไว/เล่าเรื่อง)</button>
+          <button type="button" data-plat="Reels / Shorts" class="plat-pill px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold transition">Reels / Shorts (เน้นกระชับ/ซับไว)</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div>
+            <label for="pName" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อสินค้า (ตรงกับหน้าตะกร้า) *</label>
+            <input id="pName" type="text" placeholder="เช่น เครื่องอบผ้าแห้งสนิท พับได้" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none" />
+          </div>
+          <div>
+            <label for="pPain" class="block text-xs font-semibold text-slate-700 mb-1">ปัญหาลูกค้า</label>
+            <input id="pPain" type="text" placeholder="เช่น หน้าฝนผ้าเหม็นอับ แห้งช้า" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none" />
+          </div>
+          <div>
+            <label for="pDetail" class="block text-xs font-semibold text-slate-700 mb-1">จุดเด่น/ประโยชน์/วัสดุจริง</label>
+            <input id="pDetail" type="text" placeholder="เช่น สีขาวมินิมอล ผ้าใบกันน้ำ ซิปหน้า" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none" />
+          </div>
+          <div>
+            <label for="pTarget" class="block text-xs font-semibold text-slate-700 mb-1">กลุ่มเป้าหมาย</label>
+            <input id="pTarget" type="text" placeholder="เช่น คนอยู่หอ แม่บ้าน คนทำงาน" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none" />
+          </div>
+          <div>
+            <label for="pAssets" class="block text-xs font-semibold text-slate-700 mb-1">แหล่งภาพ/คลิปจริงที่มี (ของตัวเอง/ได้รับอนุญาต)</label>
+            <input id="pAssets" type="text" placeholder="เช่น คลิปเปิดเครื่อง.mp4, รูปพับเก็บ.jpg" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="pRatio" class="block text-xs font-semibold text-slate-700 mb-1">อัตราส่วนภาพ</label>
+              <select id="pRatio" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none">
+                <option value="9:16">9:16</option>
+                <option value="1:1">1:1</option>
+                <option value="16:9">16:9</option>
+              </select>
+            </div>
+            <div>
+              <label for="pPlatform" class="block text-xs font-semibold text-slate-700 mb-1">แพลตฟอร์ม</label>
+              <select id="pPlatform" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none">
+                <option value="Shopee Affiliate">Shopee</option>
+                <option value="TikTok Shop">TikTok</option>
+                <option value="Reels / Shorts">Reels/Shorts</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <button type="button" id="btnGenerate" class="px-6 py-3 rounded-2xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-bold shadow-lg shadow-orange-200 transition">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> สร้างชุด 9 Shot ตามแพลตฟอร์ม
+          </button>
+          <button type="button" id="btnSaveInv" class="px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition">
+            <i class="fa-solid fa-floppy-disk mr-1.5"></i> บันทึกเวอร์ชันนี้ลงคลัง
+          </button>
+        </div>
+      </div>
+
+      <div id="prodOutputs" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 space-y-2">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm font-bold text-slate-800">Motion Prompts (NO TEXT + ล็อกชื่อสินค้า &amp; มุมแพลตฟอร์ม)</h3>
+            <button type="button" data-copy-target="outMotion" class="copy-btn text-xs font-semibold text-brand-500">คัดลอก</button>
+          </div>
+          <pre id="outMotion" class="p-4 rounded-2xl bg-slate-900 text-amber-200 text-xs leading-relaxed max-h-72 overflow-y-auto"></pre>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 space-y-2">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="text-sm font-bold text-slate-800">บทพากย์ &amp; ซับไตเติล (.srt)</h3>
+            <div class="flex gap-2">
+              <button type="button" data-copy-target="outVO" class="copy-btn px-3 py-1 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">คัดลอก VO</button>
+              <button type="button" id="btnDownloadSRT" class="px-3 py-1 rounded-xl bg-brand-50 text-brand-600 text-xs font-semibold">โหลด .srt</button>
+            </div>
+          </div>
+          <pre id="outVO" class="p-4 rounded-2xl bg-slate-900 text-rose-200 text-xs leading-relaxed max-h-72 overflow-y-auto"></pre>
+        </div>
+
+        <div class="bg-emerald-50 rounded-3xl p-4 border border-emerald-200 space-y-2">
+          <h3 class="text-sm font-bold text-emerald-900">QC Summary &amp; เช็กลิสต์ก่อนโพสต์ (ถูกกฎหมาย/ตรงระเบียบ)</h3>
+          <div id="outQC" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-emerald-800"></div>
+          <ul class="text-[11px] text-emerald-900/90 list-disc pl-5 space-y-0.5">
+            <li>ชื่อสินค้าในคลิป ซับไตเติล และในตะกร้าตรงรุ่น/ตรงสเปกจริง</li>
+            <li>ไม่ระบุราคา/โปรโมชันตายตัว และไม่ใส่คำเคลมเกินจริงหรือสรรพคุณทางการแพทย์ที่ไม่มีหลักฐาน</li>
+            <li>ใช้เฉพาะภาพ/คลิปที่ถ่ายเองหรือได้รับอนุญาต ไม่แปะลายน้ำข้ามแพลตฟอร์ม</li>
+            <li id="qcDisclosureItem">เปิดสวิตช์ป้ายกำกับโฆษณา/พันธมิตรของแพลตฟอร์มก่อนกดโพสต์ด้วย</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BASKET COPY / CAPTIONS / HASHTAGS / SEO KEYWORDS -->
+    <section id="view-seo" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 card-shadow border border-brand-100 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">ข้อมูลปักตะกร้า / แคปชั่น / แฮชแท็ก / SEO</h2>
+            <p id="seoPlatSubtitle" class="text-xs text-slate-500">ปรับสำนวนอัตโนมัติตามแพลตฟอร์มที่เลือก</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="btnShuffleSEO" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+              <i class="fa-solid fa-rotate mr-1"></i> สุ่มสำนวนใหม่
+            </button>
+            <button type="button" id="btnCopyAllSEO" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold">
+              <i class="fa-solid fa-copy mr-1"></i> คัดลอกทั้งหมด
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-brand-50/70 border border-brand-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-brand-600"><i class="fa-solid fa-basket-shopping mr-1.5"></i>ข้อมูลสำหรับปักตะกร้า (ชื่อสินค้า + จุดขาย + CTA)</h3>
+            <button type="button" data-copy-target="seoBasket" class="copy-btn text-xs font-semibold text-brand-600">คัดลอก</button>
+          </div>
+          <pre id="seoBasket" class="text-xs text-slate-800 bg-white p-3 rounded-xl border border-brand-100 leading-relaxed"></pre>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-cream border border-brand-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-bolt text-amber-500 mr-1.5"></i>แคปชั่นสั้น (เน้นหยุดนิ้ว)</h3>
+              <button type="button" data-copy-target="seoCapShort" class="copy-btn text-xs font-semibold text-brand-500">คัดลอก</button>
+            </div>
+            <pre id="seoCapShort" class="text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-100 leading-relaxed"></pre>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cream border border-brand-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-book-open text-emerald-600 mr-1.5"></i>แคปชั่นเล่าเรื่อง (ป้ายยาตรงไปตรงมา)</h3>
+              <button type="button" data-copy-target="seoCapLong" class="copy-btn text-xs font-semibold text-brand-500">คัดลอก</button>
+            </div>
+            <pre id="seoCapLong" class="text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-100 leading-relaxed"></pre>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cream border border-brand-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-hashtag text-sky-500 mr-1.5"></i>แฮชแท็กพร้อมโพสต์</h3>
+              <button type="button" data-copy-target="seoHashtags" class="copy-btn text-xs font-semibold text-brand-500">คัดลอก</button>
+            </div>
+            <pre id="seoHashtags" class="text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-100 leading-relaxed"></pre>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cream border border-brand-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-magnifying-glass text-indigo-500 mr-1.5"></i>คำสืบค้น (Keywords / SEO)</h3>
+              <button type="button" data-copy-target="seoKeywords" class="copy-btn text-xs font-semibold text-brand-500">คัดลอก</button>
+            </div>
+            <pre id="seoKeywords" class="text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-100 leading-relaxed"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VIRAL HOOKS -->
+    <section id="view-viral" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 card-shadow border border-brand-100 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">3 Secret Hooks (เปิดคลิป 3 วิแรก)</h2>
+            <p id="viralPlatSubtitle" class="text-xs text-slate-500">ปรับตามแพลตฟอร์มที่เลือก</p>
+          </div>
+          <button type="button" id="btnShuffleViral" class="px-4 py-2 rounded-xl bg-brand-500 text-white text-xs font-bold">สุ่มชุดใหม่</button>
+        </div>
+        <div id="viralOutput" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INVENTORY -->
+    <section id="view-inventory" class="hidden space-y-4">
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl p-4 card-shadow text-center"><div id="stAll" class="text-2xl font-bold text-slate-800">0</div><div class="text-xs text-slate-500">ทั้งหมด</div></div>
+        <div class="bg-white rounded-2xl p-4 card-shadow text-center"><div id="stPending" class="text-2xl font-bold text-amber-500">0</div><div class="text-xs text-slate-500">ยังไม่ถ่าย</div></div>
+        <div class="bg-white rounded-2xl p-4 card-shadow text-center"><div id="stDone" class="text-2xl font-bold text-emerald-600">0</div><div class="text-xs text-slate-500">ลงคลิปแล้ว</div></div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <input id="invSearch" type="text" placeholder="ค้นหาชื่อสินค้า หรือแพลตฟอร์ม..." class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm outline-none" />
+        <select id="invFilter" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm outline-none">
+          <option value="all">ทุกสถานะ</option>
+          <option value="ยังไม่ถ่าย">ยังไม่ถ่าย</option>
+          <option value="ถ่ายแล้ว">ถ่ายแล้ว</option>
+          <option value="ลงคลิปแล้ว">ลงคลิปแล้ว</option>
+        </select>
+      </div>
+      <div id="invList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB 5: SETTINGS & BACKUP -->
+    <section id="view-pwa" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl p-5 card-shadow border border-brand-100 space-y-3">
+        <h2 class="text-base font-bold text-slate-800">ตั้งค่า Gemini API Key (ทางเลือกฟรี)</h2>
+        <p class="text-xs text-slate-500">คีย์จะถูกเก็บไว้ในเครื่องของคุณเท่านั้น (localStorage) ห้ามอัปโหลดคีย์ขึ้น GitHub</p>
+        <div class="flex flex-wrap gap-2">
+          <input id="geminiKeyInput" type="password" placeholder="วาง Gemini API Key ที่ขึ้นต้นด้วย AIza..." class="flex-1 min-w-[220px] px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm outline-none" />
+          <button type="button" id="btnSaveApiKey" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">บันทึกคีย์</button>
+          <button type="button" id="btnClearApiKey" class="px-4 py-2.5 rounded-xl bg-slate-200 text-slate-700 text-sm font-semibold">ล้างคีย์</button>
+        </div>
+      </div>
+      <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 space-y-3">
+        <h2 class="text-base font-bold text-slate-800">สำรองข้อมูลคลังสินค้า (JSON)</h2>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" id="btnExport" class="px-5 py-2.5 rounded-xl bg-brand-500 text-white text-sm font-semibold">ส่งออกไฟล์ (.json)</button>
+          <label class="px-5 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-semibold cursor-pointer">
+            นำเข้าไฟล์ (.json)
+            <input id="fileImport" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-brand-100 z-30 px-1 py-2 grid grid-cols-6 gap-0.5 shadow-lg">
+    <button type="button" data-tab="scan" class="m-btn flex flex-col items-center text-[9px] gap-1 m-active"><i class="fa-solid fa-camera text-sm"></i><span>สแกน</span></button>
+    <button type="button" data-tab="production" class="m-btn flex flex-col items-center text-[9px] gap-1 text-slate-500"><i class="fa-solid fa-video text-sm"></i><span>9 Shot</span></button>
+    <button type="button" data-tab="seo" class="m-btn flex flex-col items-center text-[9px] gap-1 text-slate-500"><i class="fa-solid fa-hashtag text-sm"></i><span>ตะกร้า</span></button>
+    <button type="button" data-tab="viral" class="m-btn flex flex-col items-center text-[9px] gap-1 text-slate-500"><i class="fa-solid fa-fire text-sm"></i><span>Hooks</span></button>
+    <button type="button" data-tab="inventory" class="m-btn flex flex-col items-center text-[9px] gap-1 text-slate-500"><i class="fa-solid fa-boxes-stacked text-sm"></i><span>คลัง</span></button>
+    <button type="button" data-tab="pwa" class="m-btn flex flex-col items-center text-[9px] gap-1 text-slate-500"><i class="fa-solid fa-gear text-sm"></i><span>ตั้งค่า</span></button>
+  </nav>
+
+  <script>
+    (function () {
+      var KEY = 'affiliate_pro_v9_items';
+      var API_KEY_STORE = 'affiliate_pro_gemini_key';
+      var DISCLOSURE_LINE = 'หมายเหตุ: คลิปนี้มีลิงก์/ตะกร้าพันธมิตร (Affiliate) ผู้รีวิวอาจได้รับค่าคอมมิชชันเมื่อมีการสั่งซื้อค่ะ';
+
+      var memoryItems = [];
+      var memoryKey = '';
+      var items = [];
+      var lastProd = null;
+      var latestSRT = '';
+      var latestHooks = ['', '', ''];
+      var seoVariant = 0;
+      var viralVariant = 0;
+      var currentImageBase64 = '';
+      var currentImageMime = 'image/jpeg';
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+      }
+
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(window.__t);
+        window.__t = setTimeout(function () { el.classList.add('hidden'); }, 3200);
+      }
+
+      function setScanError(msg) {
+        var box = document.getElementById('scanErrorBox');
+        if (!box) return;
+        if (msg) {
+          box.textContent = msg;
+          box.classList.remove('hidden');
+        } else {
+          box.textContent = '';
+          box.classList.add('hidden');
+        }
+      }
+
+      function copyText(txt) {
+        var v = String(txt || '');
+        if (!v) { toast('ยังไม่มีข้อความให้คัดลอก'); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(v).then(function () { toast('คัดลอกแล้ว'); }).catch(function () { fallbackCopy(v); });
+        } else { fallbackCopy(v); }
+      }
+
+      function fallbackCopy(v) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = v;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          toast('คัดลอกแล้ว');
+        } catch (e) { toast('คัดลอกไม่สำเร็จ'); }
+      }
+
+      function downloadBlob(content, mime, filename) {
+        var blob = new Blob([content], { type: mime });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function loadItems() {
+        try {
+          var raw = window.localStorage.getItem(KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return memoryItems.slice();
+      }
+
+      function saveItems(arr) {
+        memoryItems = arr.slice();
+        try {
+          window.localStorage.setItem(KEY, JSON.stringify(arr));
+          return true;
+        } catch (e) {
+          var badge = document.getElementById('storageBadge');
+          if (badge) badge.textContent = 'โหมดชั่วคราว';
+          return false;
+        }
+      }
+
+      function getApiKey() {
+        try { return (window.localStorage.getItem(API_KEY_STORE) || memoryKey || '').trim(); } catch (e) { return memoryKey.trim(); }
+      }
+
+      function setApiKey(val) {
+        memoryKey = String(val || '').trim();
+        try {
+          if (memoryKey) window.localStorage.setItem(API_KEY_STORE, memoryKey);
+          else window.localStorage.removeItem(API_KEY_STORE);
+        } catch (e) {}
+      }
+
+      function updateApiStatus() {
+        var k = getApiKey();
+        var st = document.getElementById('apiStatusText');
+        var inp = document.getElementById('geminiKeyInput');
+        if (inp && k) inp.value = k;
+        if (!st) return;
+        st.textContent = k ? 'พร้อมใช้งานแล้ว (บันทึกคีย์ในเครื่องแล้ว)' : 'ยังไม่ได้ใส่ API Key (ไปใส่ได้ที่แท็บ ตั้งค่า/สำรอง)';
+        st.className = k ? 'text-xs font-semibold text-emerald-700' : 'text-xs text-slate-500';
+      }
+
+      function getPlatformAngle(platform) {
+        if (platform.indexOf('TikTok') !== -1) return 'มุมเล่าเรื่อง/เปิดไว 3 วิแรก';
+        if (platform.indexOf('Reels') !== -1) return 'มุมกระชับ/ซับอ่านไว';
+        return 'มุมตรงปก/สาธิตการใช้งานจริง';
+      }
+
+      function syncPlatformUI(platform) {
+        document.getElementById('pPlatform').value = platform;
+        document.querySelectorAll('.plat-pill').forEach(function (b) {
+          var active = b.dataset.plat === platform;
+          b.classList.toggle('plat-active', active);
+          b.classList.toggle('bg-white', !active);
+          b.classList.toggle('text-slate-700', !active);
+        });
+        var angle = getPlatformAngle(platform);
+        document.getElementById('seoPlatSubtitle').textContent = 'แพลตฟอร์ม: ' + platform + ' (' + angle + ')';
+        document.getElementById('viralPlatSubtitle').textContent = 'แพลตฟอร์ม: ' + platform + ' (' + angle + ')';
+      }
+
+      function switchTab(name) {
+        ['scan', 'production', 'seo', 'viral', 'inventory', 'pwa'].forEach(function (t) {
+          var sec = document.getElementById('view-' + t);
+          if (sec) sec.classList.toggle('hidden', t !== name);
+        });
+        document.querySelectorAll('.tab-btn').forEach(function (b) {
+          var a = b.dataset.tab === name;
+          b.classList.toggle('nav-active', a);
+          b.classList.toggle('text-slate-600', !a);
+        });
+        document.querySelectorAll('.m-btn').forEach(function (b) {
+          var a = b.dataset.tab === name;
+          b.classList.toggle('m-active', a);
+          b.classList.toggle('text-slate-500', !a);
+        });
+        if (name === 'inventory') renderInv();
+        if (name === 'viral') generateViral(false);
+        if (name === 'seo') generateSEO(false);
+        updateApiStatus();
+      }
+
+      function makeShortBasketName(name) {
+        var clean = String(name || '').replace(/\s+/g, ' ').trim();
+        return clean.length > 65 ? clean.slice(0, 62).trim() + '...' : clean;
+      }
+
+      function generateSEO(shuffle) {
+        if (shuffle) seoVariant = (seoVariant + 1) % 2;
+        var name = (document.getElementById('pName').value || '').trim() || 'สินค้าขายดี';
+        var basketName = makeShortBasketName(name);
+        var pain = (document.getElementById('pPain').value || '').trim() || 'ปัญหาเดิมๆ ที่แก้ไม่จบ';
+        var detail = (document.getElementById('pDetail').value || '').trim() || 'ใช้งานง่าย คุ้มค่า';
+        var target = (document.getElementById('pTarget').value || '').trim() || 'ทุกคนในบ้าน';
+        var platform = (document.getElementById('pPlatform').value || 'Shopee Affiliate');
+        var useDisclosure = !!document.getElementById('disclosureToggle').checked;
+        var discSuffix = useDisclosure ? '\n\n' + DISCLOSURE_LINE : '';
+        var tagPlat = platform.indexOf('TikTok') !== -1 ? '#TikTokShop #นายหน้าTikTok' : (platform.indexOf('Reels') !== -1 ? '#Reels #Shorts' : '#Shopeeป้ายยา #ShopeeAffiliate');
+
+        var basketCta = platform.indexOf('TikTok') !== -1
+          ? 'กดดูรายละเอียดสินค้าในตะกร้าหน้าคลิปได้เลยค่ะ'
+          : (platform.indexOf('Reels') !== -1 ? 'ดูรายละเอียดสินค้าตามลิงก์ที่ปักไว้ได้เลยค่ะ' : 'เช็กตัวเลือกและรายละเอียดในตะกร้าด้านล่างได้เลยค่ะ');
+
+        var basketText =
+          'แพลตฟอร์ม: ' + platform + ' (' + getPlatformAngle(platform) + ')\n' +
+          'ชื่อสินค้าปักตะกร้า: ' + basketName + '\n' +
+          'จุดขายหลัก (ตรงตามจริง): ' + detail + ' (แก้เรื่อง' + pain + ')\n' +
+          'เหมาะสำหรับ: ' + target + '\n' +
+          'คำชวนกดดู: ' + basketCta +
+          (useDisclosure ? '\nสถานะเปิดเผย: เปิดเผยลิงก์/ตะกร้า Affiliate แล้ว' : '');
+
+        var shortCaps, longCaps;
+        if (platform.indexOf('TikTok') !== -1) {
+          shortCaps = [
+            'เล่าตรงๆ จากคนเจอ' + pain + '! ลอง ' + basketName + ' แล้วชีวิตง่ายขึ้น (' + detail + ') ' + basketCta,
+            'ใครเบื่อ' + pain + ' ดูคลิปนี้จบก่อนตัดสินใจค่ะ — ' + basketName + ' ' + basketCta
+          ];
+          longCaps = [
+            'ตอนแรกก็ไม่คิดว่าจะต่าง แต่พอเจอ' + pain + ' ทุกวันเลยลองเปลี่ยนมาใช้ ' + name + ' ค่ะ สิ่งที่ชอบคือ ' + detail + ' เหมาะกับ' + target + ' มาก ' + basketCta,
+            'สรุปประสบการณ์ใช้จริง ' + name + ' แบบไม่อวยค่ะ ตัวนี้ช่วยเรื่อง' + pain + ' ได้ดี จุดเด่นอยู่ที่ ' + detail + ' ' + basketCta
+          ];
+        } else if (platform.indexOf('Reels') !== -1) {
+          shortCaps = [
+            'สรุปสั้น 3 ข้อของ ' + basketName + ': แก้' + pain + ' / ' + detail + ' / เหมาะกับ' + target + ' ' + basketCta,
+            'เช็กให้แล้ว! ' + basketName + ' ตอบโจทย์เรื่อง' + pain + ' แค่ไหน ' + basketCta
+          ];
+          longCaps = [
+            'คลิปสั้นกระชับสำหรับ' + target + ' ค่ะ นี่คือ ' + name + ' จุดเด่นคือ ' + detail + ' ช่วยจัดการเรื่อง' + pain + ' ได้ตรงจุด ' + basketCta,
+            'ถ้ากำลังหาตัวช่วยเรื่อง' + pain + ' ลองเก็บ ' + name + ' ไว้เป็นตัวเลือกนะคะ รายละเอียดจริงคือ ' + detail + ' ' + basketCta
+          ];
+        } else {
+          shortCaps = [
+            'ตรงปกไหม? รีวิว ' + basketName + ' จุดเด่น ' + detail + ' แก้ปัญหา' + pain + ' ' + basketCta,
+            'เช็กรายละเอียดจริงก่อนซื้อ ' + basketName + ' เหมาะกับ' + target + ' ' + basketCta
+          ];
+          longCaps = [
+            'พามาดูของจริง ' + name + ' ชัดๆ ค่ะ สำหรับคนที่มีปัญหา' + pain + ' ตัวนี้จุดเด่นคือ ' + detail + ' เหมาะกับ' + target + ' ' + basketCta,
+            'รีวิวการใช้งานจริง ' + name + ' เพื่อประกอบการตัดสินใจค่ะ วัสดุ/สเปกเด่นคือ ' + detail + ' ช่วยลดปัญหา' + pain + ' ได้ดี ' + basketCta
+          ];
+        }
+
+        var cleanTag = name.replace(/\s+/g, '');
+        var hashtags = '#' + cleanTag + ' #รีวิวของใช้ #ป้ายยาของดี #ของดีบอกต่อ #รีวิวสินค้า #Affiliate ' + tagPlat;
+        var keywords = 'รีวิว ' + name + ', วิธีใช้ ' + name + ', ข้อดีข้อเสีย ' + name + ', แก้ปัญหา' + pain + ', ของใช้สำหรับ' + target + ', ' + basketName;
+
+        document.getElementById('seoBasket').textContent = basketText;
+        document.getElementById('seoCapShort').textContent = shortCaps[seoVariant] + discSuffix;
+        document.getElementById('seoCapLong').textContent = longCaps[seoVariant] + discSuffix;
+        document.getElementById('seoHashtags').textContent = hashtags;
+        document.getElementById('seoKeywords').textContent = keywords;
+      }
+
+      function handleImageSelect(file) {
+        if (!file) return;
+        setScanError('');
+        currentImageMime = file.type || 'image/jpeg';
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          var url = (e.target && e.target.result) || '';
+          var img = document.getElementById('scanPreview');
+          img.src = url;
+          img.classList.remove('hidden');
+          document.getElementById('scanPlaceholder').classList.add('hidden');
+          currentImageBase64 = url.split(',')[1] || '';
+          document.getElementById('pAssets').value = file.name || 'product-photo.jpg';
+          document.getElementById('scanResultBox').classList.add('hidden');
+          toast('เลือกรูปเรียบร้อย พร้อมให้ AI วิเคราะห์');
+        };
+        reader.onerror = function () {
+          setScanError('อ่านไฟล์รูปไม่สำเร็จ กรุณาลองเลือกรูปใหม่อีกครั้ง');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function parseAIJson(raw) {
+        var cleaned = String(raw || '').replace(/```json|```/gi, '').trim();
+        try {
+          return JSON.parse(cleaned);
+        } catch (e) {
+          var match = cleaned.match(/\{[\s\S]*\}/);
+          if (match) return JSON.parse(match[0]);
+          throw e;
+        }
+      }
+
+      function analyzeProductWithAI() {
+        setScanError('');
+        var apiKey = getApiKey();
+        if (!apiKey) { toast('กรุณาใส่ Gemini API Key ก่อนค่ะ'); switchTab('pwa'); return; }
+        if (!currentImageBase64) { setScanError('กรุณาถ่ายรูปหรือเลือกรูปสินค้าก่อนค่ะ'); toast('กรุณาเลือกรูปสินค้าก่อนค่ะ'); return; }
+        var hint = (document.getElementById('scanHint').value || '').trim();
+        var btn = document.getElementById('btnAnalyzeAI');
+        document.getElementById('scanLoading').classList.remove('hidden');
+        document.getElementById('scanResultBox').classList.add('hidden');
+        btn.disabled = true;
+
+        var prompt = 'วิเคราะห์รูปสินค้านี้และตอบเป็น JSON เท่านั้น: {"name":"ชื่อสินค้าตรงรุ่น","pain":"ปัญหาที่ช่วยแก้","detail":"ประโยชน์และวัสดุจริงไม่เคลมเกินจริง","target":"กลุ่มเป้าหมาย"}' + (hint ? ' ข้อมูลเพิ่ม: ' + hint : '');
+        fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: currentImageMime, data: currentImageBase64 } }] }],
+            generationConfig: { response_mime_type: 'application/json' }
+          })
+        })
+        .then(function (r) {
+          return r.json().then(function (d) { return { ok: r.ok, status: r.status, data: d }; });
+        })
+        .then(function (resp) {
+          document.getElementById('scanLoading').classList.add('hidden');
+          btn.disabled = false;
+          if (!resp.ok) {
+            var apiErr = (resp.data && resp.data.error && resp.data.error.message) || ('HTTP ' + resp.status);
+            setScanError('Gemini API แจ้งข้อผิดพลาด: ' + apiErr);
+            toast('เรียก API ไม่สำเร็จ (' + resp.status + ')');
+            return;
+          }
+          var raw = resp.data && resp.data.candidates && resp.data.candidates[0] &&
+                    resp.data.candidates[0].content && resp.data.candidates[0].content.parts &&
+                    resp.data.candidates[0].content.parts[0] && resp.data.candidates[0].content.parts[0].text;
+          if (!raw) { setScanError('AI ไม่ส่งข้อความกลับมา'); toast('AI ไม่ตอบกลับ'); return; }
+          var p;
+          try { p = parseAIJson(raw); } catch (e) {
+            setScanError('รูปแบบคำตอบจาก AI ไม่ใช่ JSON ที่สมบูรณ์: ' + String(raw).slice(0, 180));
+            toast('แปลงผลลัพธ์ AI ไม่สำเร็จ');
+            return;
+          }
+          if (p.name) document.getElementById('pName').value = p.name;
+          if (p.pain) document.getElementById('pPain').value = p.pain;
+          if (p.detail) document.getElementById('pDetail').value = p.detail;
+          if (p.target) document.getElementById('pTarget').value = p.target;
+          document.getElementById('scanSummary').innerHTML =
+            '<div><b>ชื่อสินค้า (ตะกร้า):</b> ' + esc(p.name || '-') + '</div>' +
+            '<div><b>ปัญหา:</b> ' + esc(p.pain || '-') + '</div>' +
+            '<div><b>จุดเด่น:</b> ' + esc(p.detail || '-') + '</div>' +
+            '<div><b>กลุ่มเป้าหมาย:</b> ' + esc(p.target || '-') + '</div>';
+          document.getElementById('scanResultBox').classList.remove('hidden');
+          generateSEO(false);
+          generateViral(false);
+          toast('กรอกข้อมูลลงฟอร์มและชุดปักตะกร้าแล้ว');
+        })
+        .catch(function (err) {
+          document.getElementById('scanLoading').classList.add('hidden');
+          btn.disabled = false;
+          setScanError('เชื่อมต่อไม่สำเร็จ (อาจติดเครือข่าย/CORS หรือ API Key): ' + (err && err.message ? err.message : 'unknown'));
+          toast('เรียก API ไม่สำเร็จ');
+        });
+      }
+
+      function generateProduction() {
+        var name = (document.getElementById('pName').value || '').trim() || 'สินค้าขายดี';
+        var pain = (document.getElementById('pPain').value || '').trim() || 'ปัญหาการใช้งานทั่วไป';
+        var detail = (document.getElementById('pDetail').value || '').trim() || 'รูปทรงและสีตามของจริง';
+        var target = (document.getElementById('pTarget').value || '').trim() || 'ทุกคนในบ้าน';
+        var assets = (document.getElementById('pAssets').value || '').trim() || 'ใช้ภาพ/คลิปจริงที่ถ่ายเอง';
+        var ratio = document.getElementById('pRatio').value || '9:16';
+        var platform = (document.getElementById('pPlatform').value || 'Shopee Affiliate');
+        var faceless = !!document.getElementById('facelessMode').checked;
+        var useDisclosure = !!document.getElementById('disclosureToggle').checked;
+        var angle = getPlatformAngle(platform);
+
+        var shots;
+        if (platform.indexOf('TikTok') !== -1) {
+          shots = [
+            [3, pain, 'หยุดก่อน! ใครยังเจอ' + pain + ' ทุกวันบ้าง'],
+            [3, 'จุดเปลี่ยน', 'ตอนแรกก็ลังเล เลยลองเปลี่ยนมาใช้ตัวนี้'],
+            [3, name, 'น้องคือ ' + name + ' ค่ะ'],
+            [4, 'ลองใช้จริง', 'ให้ดูตอนหยิบใช้งานจริงมุมใกล้ๆ'],
+            [3, detail, 'ที่ชอบสุดคือ ' + detail],
+            [3, 'เหมาะกับใคร', 'ตอบโจทย์' + target + ' มากค่ะ'],
+            [3, 'เทียบก่อน-หลัง', 'ลดปัญหา' + pain + ' ได้เห็นชัด'],
+            [4, 'ตะกร้าหน้าคลิป', 'กดดูรายละเอียดในตะกร้าหน้าคลิปได้เลย'],
+            [3, name, useDisclosure ? DISCLOSURE_LINE : 'เช็กรายละเอียดสินค้าก่อนกดสั่งนะคะ']
+          ];
+        } else if (platform.indexOf('Reels') !== -1) {
+          shots = [
+            [2, '3 วิรู้เรื่อง', 'สรุป ' + name + ' ในคลิปเดียว'],
+            [3, pain, 'ข้อ 1 แก้เรื่อง' + pain],
+            [3, detail, 'ข้อ 2 จุดเด่นคือ ' + detail],
+            [3, target, 'ข้อ 3 เหมาะกับ' + target],
+            [4, 'ภาพใช้งานจริง', 'ซูมให้ดูรายละเอียดจากของจริง'],
+            [3, 'ขนาด/รูปทรง', 'พกพาง่าย วางใช้งานสะดวก'],
+            [3, 'ข้อสังเกต', 'เลือกตัวเลือกให้ตรงความต้องการ'],
+            [3, 'พิกัดสินค้า', 'ดูรายละเอียดตามลิงก์ที่ปักไว้ค่ะ'],
+            [3, name, useDisclosure ? DISCLOSURE_LINE : 'กดบันทึกคลิปไว้ดูย้อนหลังได้เลย']
+          ];
+        } else {
+          shots = [
+            [3, 'รีวิวตรงปก', 'พามาดู ' + name + ' ของจริงชัดๆ ค่ะ'],
+            [4, pain, 'สำหรับคนที่มีปัญหา' + pain],
+            [3, detail, 'จุดเด่นและวัสดุจริงคือ ' + detail],
+            [4, 'แกะ/เปิดดู', 'ให้ดูรายละเอียดรอบตัวสินค้าแบบไม่เร่ง'],
+            [4, 'สาธิตจริง', 'ทดลองใช้งานจริงให้เห็นขั้นตอนชัด'],
+            [3, 'ความคุ้มค่า', 'เหมาะกับ' + target + ' ที่เน้นใช้จริง'],
+            [3, 'เช็กสเปก', 'ดูขนาดและสีให้ตรงก่อนเลือกซื้อ'],
+            [3, 'ตะกร้าด้านล่าง', 'กดเช็กตัวเลือกในตะกร้าด้านล่างค่ะ'],
+            [3, name, useDisclosure ? DISCLOSURE_LINE : 'ฝากกดเช็กรายละเอียดสินค้าในตะกร้านะคะ']
+          ];
+        }
+
+        var t = 0, srt = [], vo = [], motion = [];
+        var lockMode = faceless ? 'FACELESS_POV' : 'ON_CAMERA';
+        shots.forEach(function (s, i) {
+          var s0 = t, s1 = t + s[0]; t = s1;
+          var pad = function (n) { return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0') + ',000'; };
+          srt.push((i + 1) + '\n00:' + pad(s0) + ' --> 00:' + pad(s1) + '\n' + s[1] + ' — ' + s[2]);
+          vo.push('[' + s0 + 's-' + s1 + 's] ' + s[1] + ' | ' + s[2]);
+          motion.push('Shot ' + (i + 1) + ' (' + s[0] + 's, ' + ratio + ', ' + platform + ', ' + lockMode + ') Product:"' + name + '" Ref:' + assets + ' NEGATIVE: text, subtitles, logo, watermark');
+        });
+        latestSRT = srt.join('\n\n');
+        document.getElementById('outMotion').textContent = motion.join('\n');
+        document.getElementById('outVO').textContent = vo.join('\n');
+        document.getElementById('outQC').innerHTML =
+          '<div class="bg-white/80 p-2.5 rounded-xl">ความยาว: <b>' + t + ' วินาที</b> (9 Shot)</div>' +
+          '<div class="bg-white/80 p-2.5 rounded-xl">มุมนำเสนอ: <b>' + esc(angle) + '</b></div>' +
+          '<div class="bg-white/80 p-2.5 rounded-xl">สินค้า/โหมด: <b>' + esc(name) + '</b> (' + (faceless ? 'POV' : 'ออกกล้อง') + ')</div>';
+        document.getElementById('qcDisclosureItem').textContent = useDisclosure
+          ? 'แทรกประโยคเปิดเผย Affiliate ลงในซับ/บทพากย์และแคปชั่นแล้ว (อย่าลืมเปิดป้ายกำกับของแพลตฟอร์มด้วย)'
+          : 'ยังไม่ได้เปิดปุ่มเปิดเผย Affiliate (แนะนำให้เปิดก่อนโพสต์เพื่อให้ตรงหลักความโปร่งใส)';
+        document.getElementById('prodOutputs').classList.remove('hidden');
+        lastProd = { id: Date.now(), name: name, pain: pain, detail: detail, target: target, platform: platform, angle: angle, status: 'ยังไม่ถ่าย', script: motion.join('\n') };
+        generateSEO(false);
+        generateViral(false);
+        toast('สร้างชุด 9 Shot (' + platform + ') แล้ว');
+      }
+
+      function generateViral(shuffle) {
+        if (shuffle) viralVariant = (viralVariant + 1) % 2;
+        var name = (document.getElementById('pName').value || '').trim() || 'สินค้าตัวนี้';
+        var pain = (document.getElementById('pPain').value || '').trim() || 'ปัญหานี้';
+        var platform = (document.getElementById('pPlatform').value || 'Shopee Affiliate');
+        var sets;
+        if (platform.indexOf('TikTok') !== -1) {
+          sets = [
+            [
+              'หยุดดูก่อน! ใครยังเจอ' + pain + ' ลองดู ' + name + ' ตัวนี้ก่อน',
+              'ใช้จริงมาพักนึง สรุปเลยว่า ' + name + ' ช่วยเรื่อง' + pain + ' ได้แค่ไหน',
+              'อย่าเพิ่งเลื่อนผ่าน ถ้าคุณยังเหนื่อยกับ' + pain
+            ],
+            [
+              'พลาดมากถ้าไม่เคยลอง ' + name + ' ทั้งที่เจอ' + pain + ' ทุกวัน',
+              'รีวิวไม่อวย ' + name + ' สำหรับคนมีปัญหา' + pain,
+              '3 วิแรกให้ดูของจริง ' + name + ' ก่อนกดตะกร้า'
+            ]
+          ];
+        } else if (platform.indexOf('Reels') !== -1) {
+          sets = [
+            [
+              'สรุปสั้น 3 ข้อ ก่อนซื้อ ' + name,
+              'แก้เรื่อง' + pain + ' ด้วย ' + name + ' คุ้มไหม?',
+              'เช็กให้ครบ ' + name + ' เหมาะกับใคร'
+            ],
+            [
+              'ดูคลิปนี้จบ รู้เรื่อง ' + name + ' ทันที',
+              '3 จุดเด่นจริงของ ' + name + ' ที่คนหา' + pain + ' ต้องรู้',
+              'สั้น กระชับ รีวิว ' + name + ' ของจริง'
+            ]
+          ];
+        } else {
+          sets = [
+            [
+              'ตรงปกไหม? พามาดู ' + name + ' ชัดๆ ก่อนตัดสินใจ',
+              'คนเจอปัญหา' + pain + ' มาเช็กสเปกจริงของ ' + name,
+              'สาธิตใช้งานจริง ' + name + ' ให้เห็นทุกมุม'
+            ],
+            [
+              'เช็กตัวเลือกก่อนกดตะกร้า: รีวิว ' + name,
+              'รายละเอียดจริง ' + name + ' สำหรับคนแก้' + pain,
+              'พามาดูวัสดุและการใช้งานจริงของ ' + name
+            ]
+          ];
+        }
+        latestHooks = sets[viralVariant].slice();
+        document.getElementById('viralOutput').innerHTML = latestHooks.map(function (h, i) {
+          return '<div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2"><div class="text-xs font-bold text-brand-600">Hook ' + (i + 1) + ' (' + esc(platform) + ')</div><p class="text-xs text-slate-700">' + esc(h) + '</p><button type="button" data-hook-idx="' + i + '" class="hook-copy-btn text-[11px] font-semibold text-brand-500">คัดลอก</button></div>';
+        }).join('');
+      }
+
+      function renderInv() {
+        document.getElementById('stAll').textContent = items.length;
+        document.getElementById('stPending').textContent = items.filter(function (i) { return i.status === 'ยังไม่ถ่าย'; }).length;
+        document.getElementById('stDone').textContent = items.filter(function (i) { return i.status === 'ลงคลิปแล้ว'; }).length;
+        var q = ((document.getElementById('invSearch') && document.getElementById('invSearch').value) || '').trim().toLowerCase();
+        var f = (document.getElementById('invFilter') && document.getElementById('invFilter').value) || 'all';
+        var filtered = items.filter(function (x) {
+          var mq = !q || String(x.name || '').toLowerCase().indexOf(q) !== -1 ||
+                   String(x.pain || '').toLowerCase().indexOf(q) !== -1 ||
+                   String(x.platform || '').toLowerCase().indexOf(q) !== -1;
+          var mf = f === 'all' || x.status === f;
+          return mq && mf;
+        });
+        var el = document.getElementById('invList');
+        el.innerHTML = filtered.length ? filtered.map(function (x) {
+          return '<div class="bg-white rounded-2xl p-4 card-shadow border border-slate-100 space-y-2">' +
+            '<div class="flex justify-between items-start gap-2"><strong>' + esc(x.name) + '</strong><span class="text-[11px] px-2 py-0.5 rounded-full bg-brand-50 text-brand-600 font-semibold shrink-0">' + esc(x.status || 'ยังไม่ถ่าย') + '</span></div>' +
+            '<div class="flex flex-wrap gap-1.5 text-[11px]"><span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">' + esc(x.platform || 'Shopee Affiliate') + '</span>' + (x.angle ? '<span class="px-2 py-0.5 rounded-lg bg-amber-50 text-amber-800">' + esc(x.angle) + '</span>' : '') + '</div>' +
+            '<p class="text-xs text-slate-500">' + esc(x.pain || '') + '</p>' +
+            '<div class="flex gap-2 pt-1">' +
+            '<button type="button" data-action="cycle" data-id="' + x.id + '" class="inv-act px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold">เปลี่ยนสถานะ</button>' +
+            '<button type="button" data-action="copy" data-id="' + x.id + '" class="inv-act px-2.5 py-1 rounded-lg bg-brand-50 text-brand-600 text-xs font-semibold">คัดลอก Prompt</button>' +
+            '<button type="button" data-action="del" data-id="' + x.id + '" class="inv-act px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-semibold">ลบ</button>' +
+            '</div></div>';
+        }).join('') : '<div class="col-span-full bg-white p-6 rounded-2xl text-center text-xs text-slate-400">ยังไม่มีรายการที่บันทึก</div>';
+      }
+
+      document.querySelectorAll('.tab-btn, .m-btn').forEach(function (b) { b.addEventListener('click', function () { switchTab(b.dataset.tab); }); });
+      document.querySelectorAll('.plat-pill').forEach(function (b) {
+        b.addEventListener('click', function () {
+          syncPlatformUI(b.dataset.plat);
+          generateSEO(false);
+          generateViral(false);
+          if (!document.getElementById('prodOutputs').classList.contains('hidden')) generateProduction();
+        });
+      });
+      document.getElementById('pPlatform').addEventListener('change', function (e) {
+        syncPlatformUI(e.target.value);
+        generateSEO(false);
+        generateViral(false);
+      });
+      document.getElementById('disclosureToggle').addEventListener('change', function () {
+        generateSEO(false);
+        if (!document.getElementById('prodOutputs').classList.contains('hidden')) generateProduction();
+      });
+      document.getElementById('cameraInput').addEventListener('change', function (e) { handleImageSelect(e.target.files && e.target.files[0]); });
+      document.getElementById('galleryInput').addEventListener('change', function (e) { handleImageSelect(e.target.files && e.target.files[0]); });
+      document.getElementById('btnAnalyzeAI').addEventListener('click', analyzeProductWithAI);
+      document.getElementById('btnGoToProd').addEventListener('click', function () { switchTab('production'); });
+      document.getElementById('btnGoToSEO').addEventListener('click', function () { switchTab('seo'); });
+      document.getElementById('btnGoSettings').addEventListener('click', function () { switchTab('pwa'); });
+      document.getElementById('btnShuffleSEO').addEventListener('click', function () { generateSEO(true); });
+      document.getElementById('btnCopyAllSEO').addEventListener('click', function () {
+        var all = '【ข้อมูลสำหรับปักตะกร้า】\n' + document.getElementById('seoBasket').textContent +
+          '\n\n【แคปชั่นสั้น】\n' + document.getElementById('seoCapShort').textContent +
+          '\n\n【แคปชั่นเล่าเรื่อง】\n' + document.getElementById('seoCapLong').textContent +
+          '\n\n【แฮชแท็ก】\n' + document.getElementById('seoHashtags').textContent +
+          '\n\n【คำสืบค้น / SEO】\n' + document.getElementById('seoKeywords').textContent;
+        copyText(all);
+      });
+      document.getElementById('btnCopyVisionPrompt').addEventListener('click', function () {
+        copyText('ช่วยดูรูปสินค้านี้แล้วสรุป: 1) ชื่อสินค้าที่ตรงกับตะกร้า 2) ปัญหาที่แก้ได้ 3) จุดเด่น/วัสดุจริง (ไม่เคลมเกินจริง) 4) กลุ่มเป้าหมาย');
+      });
+      document.getElementById('btnSaveApiKey').addEventListener('click', function () {
+        var v = document.getElementById('geminiKeyInput').value.trim();
+        if (!v) { toast('กรุณาวาง API Key ก่อนค่ะ'); return; }
+        setApiKey(v);
+        updateApiStatus();
+        toast('บันทึกคีย์แล้ว');
+      });
+      document.getElementById('btnClearApiKey').addEventListener('click', function () {
+        setApiKey('');
+        document.getElementById('geminiKeyInput').value = '';
+        updateApiStatus();
+        toast('ล้างคีย์แล้ว');
+      });
+      document.getElementById('btnGenerate').addEventListener('click', generateProduction);
+      document.getElementById('btnShuffleViral').addEventListener('click', function () { generateViral(true); });
+      document.getElementById('btnSaveInv').addEventListener('click', function () {
+        if (!lastProd) { toast('กดสร้าง 9 Shot ก่อนค่ะ'); return; }
+        items.unshift(lastProd);
+        saveItems(items);
+        toast('บันทึกเวอร์ชัน ' + lastProd.platform + ' ลงคลังแล้ว');
+        switchTab('inventory');
+      });
+      document.getElementById('btnDownloadSRT').addEventListener('click', function () {
+        if (!latestSRT) { toast('กดสร้าง 9 Shot ก่อนค่ะ'); return; }
+        var slug = (document.getElementById('pPlatform').value || 'platform').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        downloadBlob(latestSRT, 'text/plain;charset=utf-8', 'captions-9shot-' + slug + '.srt');
+        toast('ดาวน์โหลดไฟล์ .srt แล้ว');
+      });
+      document.getElementById('btnExport').addEventListener('click', function () {
+        downloadBlob(JSON.stringify(items, null, 2), 'application/json', 'affiliate-pro-backup.json');
+        toast('ส่งออกไฟล์สำรองแล้ว');
+      });
+      document.getElementById('fileImport').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        var r = new FileReader();
+        r.onload = function () {
+          try {
+            var parsed = JSON.parse(r.result);
+            if (!Array.isArray(parsed)) throw new Error('invalid');
+            items = parsed;
+            saveItems(items);
+            renderInv();
+            toast('นำเข้าข้อมูลสำเร็จ');
+          } catch (err) { toast('ไฟล์ JSON ไม่ถูกต้อง'); }
+        };
+        r.readAsText(f);
+      });
+      document.getElementById('invSearch').addEventListener('input', renderInv);
+      document.getElementById('invFilter').addEventListener('change', renderInv);
+      document.addEventListener('click', function (e) {
+        var copyBtn = e.target.closest('.copy-btn');
+        if (copyBtn) { copyText(document.getElementById(copyBtn.dataset.copyTarget).textContent); return; }
+        var hookBtn = e.target.closest('.hook-copy-btn');
+        if (hookBtn) { copyText(latestHooks[parseInt(hookBtn.dataset.hookIdx, 10)] || ''); return; }
+        var invBtn = e.target.closest('.inv-act');
+        if (invBtn) {
+          var id = Number(invBtn.dataset.id);
+          var act = invBtn.dataset.action;
+          if (act === 'cycle') {
+            var sts = ['ยังไม่ถ่าย', 'ถ่ายแล้ว', 'ลงคลิปแล้ว'];
+            items = items.map(function (x) {
+              return x.id === id ? Object.assign({}, x, { status: sts[(sts.indexOf(x.status || 'ยังไม่ถ่าย') + 1) % 3] }) : x;
+            });
+            saveItems(items);
+            renderInv();
+          } else if (act === 'copy') {
+            var found = items.find(function (x) { return x.id === id; });
+            copyText(found ? found.script : '');
+          } else if (act === 'del') {
+            items = items.filter(function (x) { return x.id !== id; });
+            saveItems(items);
+            renderInv();
+            toast('ลบรายการแล้ว');
+          }
+        }
+      });
+
+      items = loadItems();
+      syncPlatformUI('Shopee Affiliate');
+      updateApiStatus();
+      generateViral(false);
+      generateSEO(false);
+    })();
+  </script>
+</body>
+</html>
