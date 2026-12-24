@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_code = r"""<!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
@@ -87,7 +87,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <!-- Photo Box -->
           <div class="lg:col-span-5 space-y-3">
             <div class="aspect-square max-h-72 w-full rounded-2xl bg-slate-50 border-2 border-dashed border-brand-200 flex flex-col items-center justify-center overflow-hidden p-4 text-center relative">
               <img id="scanPreview" class="hidden w-full h-full object-contain rounded-xl" alt="ตัวอย่างรูปสินค้า" />
@@ -125,7 +124,6 @@
             </div>
           </div>
 
-          <!-- Core Product Form -->
           <div class="lg:col-span-7 space-y-3.5 bg-slate-50/70 rounded-2xl p-4 border border-slate-200/80">
             <h3 class="text-sm font-bold text-slate-800">ข้อมูลสินค้าหลัก (ใช้เชื่อมทั้งวิดีโอ เสียงบรรยาย และตะกร้า)</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -233,7 +231,6 @@
       </div>
 
       <div id="studioOutputs" class="hidden space-y-4">
-        <!-- 3 Hooks -->
         <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-fire text-brand-500 mr-1.5"></i>3 ตัวเลือกประโยคเปิดคลิป (3 วินาทีแรก)</h3>
@@ -242,7 +239,6 @@
           <div id="hooksOut" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
         </div>
 
-        <!-- Pro Video Prompts -->
         <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 space-y-2">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-video text-amber-500 mr-1.5"></i>Pro Video Prompts (Camera + Lighting + Action + No Text)</h3>
@@ -251,7 +247,6 @@
           <pre id="outPrompts" class="p-4 rounded-2xl bg-slate-900 text-amber-200 text-xs leading-relaxed max-h-80 overflow-y-auto"></pre>
         </div>
 
-        <!-- Voiceover Script + Browser TTS Preview -->
         <div class="bg-white rounded-3xl p-5 card-shadow border border-slate-100 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <h3 class="text-sm font-bold text-slate-800"><i class="fa-solid fa-microphone-lines text-rose-500 mr-1.5"></i>บทพากย์เสียงเต็ม &amp; ซับไตเติล (.srt)</h3>
@@ -266,7 +261,6 @@
           <p class="text-[11px] text-slate-500">* ปุ่ม "ฟังเสียงตัวอย่าง" ใช้เสียงสังเคราะห์ของเครื่อง (Web Speech API) เพื่อเช็กจังหวะพูดก่อนนำไปอัดเสียงจริงหรือวางในเครื่องมือพากย์เสียงภายนอก</p>
         </div>
 
-        <!-- QC Summary -->
         <div class="bg-emerald-50 rounded-3xl p-4 border border-emerald-200 space-y-2">
           <h3 class="text-sm font-bold text-emerald-900">เช็กลิสต์ก่อนโพสต์ (ตรงระเบียบ / ฟรี / โปร่งใส)</h3>
           <div id="outQC" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs text-emerald-800"></div>
@@ -741,34 +735,23 @@
           var s0 = t, s1 = (i === selected.length - 1) ? dur : (t + secPerShot);
           t = s1;
           var pad = function (n) { return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0') + ',000'; };
-          srt.push((i + 1) + '
-00:' + pad(s0) + ' --> 00:' + pad(s1) + '
-' + s[2]);
+          srt.push((i + 1) + '\n00:' + pad(s0) + ' --> 00:' + pad(s1) + '\n' + s[2]);
           voLines.push('[' + s0 + 's-' + s1 + 's] (' + s[0] + ') ' + s[2]);
           plainVO.push(s[2]);
           promptLines.push(
-            'SCENE ' + (i + 1) + ' [' + s0 + 's-' + s1 + 's] — ' + s[0] + '
-' +
-            '  Product Lock: "' + name + '" (Ref: ' + assets + ')
-' +
-            '  Camera & Action: ' + s[1] + ' | ' + camLock + ' | Ratio ' + ratio + '
-' +
-            '  Lighting & Style: ' + style + ', crisp natural focus, realistic shadows
-' +
+            'SCENE ' + (i + 1) + ' [' + s0 + 's-' + s1 + 's] — ' + s[0] + '\n' +
+            '  Product Lock: "' + name + '" (Ref: ' + assets + ')\n' +
+            '  Camera & Action: ' + s[1] + ' | ' + camLock + ' | Ratio ' + ratio + '\n' +
+            '  Lighting & Style: ' + style + ', crisp natural focus, realistic shadows\n' +
             '  Negative: no text, no subtitles, no logo, no watermark, no distorted product'
           );
         });
 
-        latestSRT = srt.join('
-
-');
+        latestSRT = srt.join('\n\n');
         latestPlainVO = plainVO.join(' ');
         renderHooks();
-        document.getElementById('outPrompts').textContent = promptLines.join('
-
-');
-        document.getElementById('outVO').textContent = voLines.join('
-');
+        document.getElementById('outPrompts').textContent = promptLines.join('\n\n');
+        document.getElementById('outVO').textContent = voLines.join('\n');
         document.getElementById('outQC').innerHTML =
           '<div class="bg-white/80 p-2.5 rounded-xl">ความยาว: <b>' + dur + ' วินาที</b> (' + shotCount + ' ซีน)</div>' +
           '<div class="bg-white/80 p-2.5 rounded-xl">แพลตฟอร์ม: <b>' + esc(currentPlatform) + '</b></div>' +
@@ -781,9 +764,7 @@
         lastProd = {
           id: Date.now(), name: name, tag: tag, pain: pain, detail: detail,
           target: target, platform: currentPlatform, angle: getPlatformAngle(currentPlatform),
-          duration: dur + 's', status: 'ยังไม่ถ่าย', script: promptLines.join('
-
-')
+          duration: dur + 's', status: 'ยังไม่ถ่าย', script: promptLines.join('\n\n')
         };
         generateBasketSEO(false);
         toast('สร้างชุดวิดีโอ ' + dur + ' วินาที (' + currentPlatform + ') แล้ว');
@@ -797,9 +778,7 @@
         var detail = (document.getElementById('pDetail').value || '').trim() || 'ใช้งานง่าย คุ้มค่า';
         var target = (document.getElementById('pTarget').value || '').trim() || 'ทุกคนในบ้าน';
         var useDisclosure = !!document.getElementById('disclosureToggle').checked;
-        var discSuffix = useDisclosure ? '
-
-' + DISCLOSURE_LINE : '';
+        var discSuffix = useDisclosure ? '\n\n' + DISCLOSURE_LINE : '';
         var basketName = name.length > 65 ? name.slice(0, 62).trim() + '...' : name;
 
         var cta = currentPlatform.indexOf('TikTok') !== -1
@@ -811,29 +790,21 @@
           : (currentPlatform.indexOf('Reels') !== -1 ? '#Reels #Shorts' : '#Shopeeป้ายยา #ShopeeAffiliate');
 
         var basketText =
-          'แพลตฟอร์ม: ' + currentPlatform + ' (' + getPlatformAngle(currentPlatform) + ')
-' +
-          'ชื่อสินค้าปักตะกร้า: ' + basketName + '
-' +
-          'แฮชแท็กหลัก: ' + tag + '
-' +
-          'จุดขายหลัก (ตรงตามจริง): ' + detail + ' (แก้เรื่อง' + pain + ')
-' +
-          'เหมาะสำหรับ: ' + target + '
-' +
+          'แพลตฟอร์ม: ' + currentPlatform + ' (' + getPlatformAngle(currentPlatform) + ')\n' +
+          'ชื่อสินค้าปักตะกร้า: ' + basketName + '\n' +
+          'แฮชแท็กหลัก: ' + tag + '\n' +
+          'จุดขายหลัก (ตรงตามจริง): ' + detail + ' (แก้เรื่อง' + pain + ')\n' +
+          'เหมาะสำหรับ: ' + target + '\n' +
           'คำชวนกดดู: ' + cta +
-          (useDisclosure ? '
-เปิดเผย Affiliate: เปิดใช้งานแล้ว' : '');
+          (useDisclosure ? '\nเปิดเผย Affiliate: เปิดใช้งานแล้ว' : '');
 
         var shortCaps = [
           'จบปัญหา' + pain + ' ด้วย ' + basketName + ' (' + detail + ') ' + cta + ' ' + tag,
           'รีวิวของจริง ' + basketName + ' เหมาะกับ' + target + ' ' + cta + ' ' + tag
         ];
         var longCaps = [
-          'เมื่อก่อนเจอปัญหา' + pain + ' บ่อยมากค่ะ เลยลองเปลี่ยนมาใช้ ' + name + ' จุดเด่นคือ ' + detail + ' เหมาะกับ' + target + ' มาก ' + cta + '
-' + tag,
-          'สรุปตรงไปตรงมาสำหรับคนหาตัวช่วยเรื่อง' + pain + ' ค่ะ น้องคือ ' + name + ' สเปกจริงคือ ' + detail + ' ' + cta + '
-' + tag
+          'เมื่อก่อนเจอปัญหา' + pain + ' บ่อยมากค่ะ เลยลองเปลี่ยนมาใช้ ' + name + ' จุดเด่นคือ ' + detail + ' เหมาะกับ' + target + ' มาก ' + cta + '\n' + tag,
+          'สรุปตรงไปตรงมาสำหรับคนหาตัวช่วยเรื่อง' + pain + ' ค่ะ น้องคือ ' + name + ' สเปกจริงคือ ' + detail + ' ' + cta + '\n' + tag
         ];
         var hashtags = tag + ' #รีวิวของใช้ #ป้ายยาของดี #ของดีบอกต่อ #รีวิวสินค้า #Affiliate ' + platTags;
         var keywords = 'รีวิว ' + name + ', วิธีใช้ ' + name + ', ' + tag.replace(/^#/, '') + ', แก้ปัญหา' + pain + ', ของใช้สำหรับ' + target;
@@ -897,24 +868,11 @@
       document.getElementById('btnShuffleHooks').addEventListener('click', function () { hookVariant += 1; renderHooks(); });
       document.getElementById('btnShuffleSEO').addEventListener('click', function () { generateBasketSEO(true); });
       document.getElementById('btnCopyAllSEO').addEventListener('click', function () {
-        var all = '【ข้อมูลสำหรับปักตะกร้า】
-' + document.getElementById('seoBasket').textContent +
-          '
-
-【แคปชั่นสั้น】
-' + document.getElementById('seoCapShort').textContent +
-          '
-
-【แคปชั่นเล่าเรื่อง】
-' + document.getElementById('seoCapLong').textContent +
-          '
-
-【แฮชแท็ก】
-' + document.getElementById('seoHashtags').textContent +
-          '
-
-【คำสืบค้น / SEO】
-' + document.getElementById('seoKeywords').textContent;
+        var all = '【ข้อมูลสำหรับปักตะกร้า】\n' + document.getElementById('seoBasket').textContent +
+          '\n\n【แคปชั่นสั้น】\n' + document.getElementById('seoCapShort').textContent +
+          '\n\n【แคปชั่นเล่าเรื่อง】\n' + document.getElementById('seoCapLong').textContent +
+          '\n\n【แฮชแท็ก】\n' + document.getElementById('seoHashtags').textContent +
+          '\n\n【คำสืบค้น / SEO】\n' + document.getElementById('seoKeywords').textContent;
         copyText(all);
       });
       document.getElementById('btnSpeakVO').addEventListener('click', function () {
@@ -1014,3 +972,10 @@
   </script>
 </body>
 </html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_code)
+
+print("Saved index.html successfully, size:", len(html_code), "bytes")
+
