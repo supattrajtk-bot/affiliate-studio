@@ -267,7 +267,9 @@
                 <option value="engaging" selected>✨ สดใส/ดึงดูด (มีเสียงสูง-ต่ำ)</option>
                 <option value="warm">💛 อบอุ่น/น่าเชื่อถือ</option>
                 <option value="excited">🔥 ตื่นเต้น/ป้ายยาไว</option>
+                <option value="storyteller">🎙️ เล่าเรื่อง/มีมิติ</option>
               </select>
+              <button type="button" id="btnShowVoiceGuide" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold"><i class="fa-solid fa-lightbulb mr-1"></i>เคล็ดลับเสียงปัง</button>
               <button type="button" id="btnSpeakVO" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold"><i class="fa-solid fa-play mr-1"></i> ฟังเสียงตัวอย่าง</button>
               <button type="button" id="btnStopVO" class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-700 text-xs font-semibold"><i class="fa-solid fa-stop mr-1"></i> หยุด</button>
               <button type="button" data-copy-target="outVO" class="copy-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">คัดลอกบทพากย์</button>
@@ -276,6 +278,15 @@
           </div>
           <div id="voiceStatusBox" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
             สถานะเสียง: พร้อมกดฟัง (บน iPhone กรุณาปิดโหมดเงียบ/สวิตช์ด้านข้าง และเพิ่มเสียงสื่อ)
+          </div>
+          <div id="voiceGuideCard" class="hidden p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-slate-700 space-y-1.5">
+            <div class="font-bold text-amber-900"><i class="fa-solid fa-waveform-lines mr-1.5"></i>หลักพากย์เสียงให้ปัง (นำมาปรับในโค้ดแล้ว)</div>
+            <ul class="list-disc pl-5 space-y-1 text-[11px]">
+              <li><b>เปิดคลิป (Hook):</b> ยกเสียงสูงขึ้นเล็กน้อย + เร่งจังหวะนิดหน่อย + เว้นวรรคสั้นให้สะดุดหูใน 2–3 วิแรก</li>
+              <li><b>จุดเด่น/สเปก (Macro/Detail):</b> กดโทนลงต่ำเล็กน้อย + ชะลอจังหวะ + หยุดหายใจคั่นประโยคให้ชัด</li>
+              <li><b>ชวนกดตะกร้า (CTA):</b> ยกน้ำเสียงสดใส + เว้นจังหวะรับคำท้ายประโยค</li>
+              <li><b>ปิดท้าย/เปิดเผย (Disclosure):</b> ผ่อนจังหวะให้นุ่มและนิ่ง เพื่อความน่าเชื่อถือ</li>
+            </ul>
           </div>
           <pre id="outVO" class="p-4 rounded-2xl bg-slate-900 text-rose-200 text-xs leading-relaxed max-h-72 overflow-y-auto"></pre>
           <p class="text-[11px] text-slate-500">* ปุ่ม "ฟังเสียงตัวอย่าง" ใช้เสียงสังเคราะห์ของเครื่อง (Web Speech API) โดยระบบช่วยจัดเว้นวรรค ตัดเครื่องหมาย # และสลับโทนเสียงชาย/หญิงให้อัตโนมัติ หากต้องการน้ำเสียงเหมือนมนุษย์ 100% แนะนำกด <b>คัดลอกบทพากย์</b> ไปวางใน CapCut หรือเครื่องมือพากย์ AI ภายนอกค่ะ</p>
@@ -929,14 +940,20 @@
         }).join('') : '<div class="col-span-full bg-slate-50 p-6 rounded-2xl text-center text-xs text-slate-400">ยังไม่มีรายการที่บันทึก</div>';
       }
 
-      function formatForNaturalSpeech(text) {
-        return String(text || '')
+      function formatForNaturalSpeech(text, role) {
+        var r = String(role || '').toLowerCase();
+        var cleaned = String(text || '')
           .replace(/#([^\s]+)/g, '$1')
           .replace(/\(([^)]*)\)/g, ', $1, ')
           .replace(/\s*[—–\-]+\s*/g, ', ')
-          .replace(/[!]+/g, ' ')
+          .replace(/([คะค่ะนะนะคะเลยจ้า])/g, '$1, ')
+          .replace(/[!]+/g, '... ')
           .replace(/\s+/g, ' ')
           .trim();
+        if (r.indexOf('hook') !== -1 && cleaned.indexOf('...') === -1) {
+          cleaned = cleaned.replace(/^(หยุดก่อน|พลาดมาก|ตรงปกไหม)/, '$1... ');
+        }
+        return cleaned;
       }
 
       function pickThaiVoice(voices, gender) {
@@ -948,7 +965,6 @@
         });
         if (!thaiVoices.length) return null;
 
-        // Sort so Enhanced / Premium / Natural / Google voices come first for clearer audio
         thaiVoices.sort(function (a, b) {
           var score = function (v) {
             var n = String(v.name || '').toLowerCase();
@@ -971,24 +987,23 @@
       }
 
       function getDynamicVoiceParams(gender, emulated, role, tone, idx, total) {
-        // Base pitch & rate by gender
         var basePitch = gender === 'male' ? (emulated ? 0.80 : 0.96) : (emulated ? 1.12 : 1.08);
         var baseRate = gender === 'male' ? 0.98 : 1.00;
 
-        // Adjust by tone preset
         if (tone === 'excited') {
-          basePitch += 0.08;
-          baseRate += 0.09;
+          basePitch += 0.09;
+          baseRate += 0.10;
         } else if (tone === 'warm') {
-          basePitch -= 0.03;
-          baseRate -= 0.05;
+          basePitch -= 0.04;
+          baseRate -= 0.06;
+        } else if (tone === 'storyteller') {
+          basePitch += (idx % 2 === 0 ? 0.06 : -0.05);
+          baseRate -= 0.02;
         } else {
-          // engaging (clear & dynamic)
-          basePitch += 0.04;
+          basePitch += 0.05;
           baseRate += 0.03;
         }
 
-        // Dynamic modulation per scene role (high-low-high energy curve)
         var r = String(role || '').toLowerCase();
         var moodLabel = 'โทนปกติใสชัด';
         var pauseMs = 300;
@@ -1075,7 +1090,8 @@
           try { voices = window.speechSynthesis.getVoices() || []; } catch (e) {}
           var picked = pickThaiVoice(voices, voiceGender);
           var thaiVoice = picked ? picked.voice : null;
-          var text = formatForNaturalSpeech(lines[speakQueueIdx]);
+          var roleForFmt = latestSceneRoles[speakQueueIdx] || '';
+          var text = formatForNaturalSpeech(lines[speakQueueIdx], roleForFmt);
           var utter = new SpeechSynthesisUtterance(text);
           utter.lang = thaiVoice ? thaiVoice.lang : 'th-TH';
           if (thaiVoice) utter.voice = thaiVoice;
@@ -1178,6 +1194,10 @@
       document.getElementById('btnSpeakVO').addEventListener('click', speakVoicePreview);
       document.getElementById('btnStopVO').addEventListener('click', function () {
         stopVoicePreview(false);
+      });
+      document.getElementById('btnShowVoiceGuide').addEventListener('click', function () {
+        var card = document.getElementById('voiceGuideCard');
+        if (card) card.classList.toggle('hidden');
       });
       document.getElementById('btnDownloadSRT').addEventListener('click', function () {
         if (!latestSRT) { toast('กดสร้างชุดวิดีโอก่อนค่ะ'); return; }
