@@ -1,45 +1,293 @@
-with open("index-v6.html", "r", encoding="utf-8") as f:
-    html = f.read()
+import os
+print(os.listdir('.'))
+with open('index-v7.html', 'r', encoding='utf-8') as f:
+    src = f.read()
 
-old_fmt = """      function formatForNaturalSpeech(text, role) {
+# Replace speech synthesis + voice UI with clean, reliable single-utterance & scene modes,
+# plus live cleaned preview and explicit Thai voice / fallback handling.
+old_block_start = src.find("      function formatForNaturalSpeech")
+old_block_end = src.find("      document.querySelectorAll('.tab-btn, .m-btn')")
+assert old_block_start != -1 and old_block_end != -1
+
+new_speech_block = """      function formatForNaturalSpeech(text, role) {
         var r = String(role || '').toLowerCase();
         var cleaned = String(text || '')
           .replace(/#([^\\s]+)/g, '$1')
-          .replace(/\\(([^)]*)\\)/g, ', $1, ')
-          .replace(/\\s*[—–\\-]+\\s*/g, ', ')
-          .replace(/([คะค่ะนะนะคะเลยจ้า])/g, '$1, ')
-          .replace(/[!]+/g, '... ')
-          .replace(/\\s+/g, ' ')
-          .trim();
-        if (r.indexOf('hook') !== -1 && cleaned.indexOf('...') === -1) {
-          cleaned = cleaned.replace(/^(หยุดก่อน|พลาดมาก|ตรงปกไหม)/, '$1... ');
-        }
-        return cleaned;
-      }"""
-
-new_fmt = """      function formatForNaturalSpeech(text, role) {
-        var r = String(role || '').toLowerCase();
-        var cleaned = String(text || '')
-          .replace(/#([^\\s]+)/g, '$1')
+          .replace(/https?:\\/\\/\\S+/g, ' ')
           .replace(/\\(([^)]*)\\)/g, ' $1 ')
-          .replace(/\\s*[—–\\-]+\\s*/g, ' ')
-          // แก้ไข: จับเป็น "ทั้งคำ" เท่านั้น (ไม่ใช้ [...] ที่ตัดทีละตัวอักษร)
-          .replace(/(นะคะ|นะครับ|ค่ะ|คะ|ครับ|จ้า|เลย)(?=\\s|$)/g, '$1 ')
-          .replace(/[!]+/g, ' ')
-          .replace(/[,]+/g, ' ')
+          .replace(/[\\[\\]{}]/g, ' ')
+          .replace(/[—–\\-_/|]+/g, ' ')
+          .replace(/[!?.…,:;'"“”‘’]+/g, ' ')
+          .replace(/\\b(POV|UGC|CTA|SEO|AI|TTS|SRT)\\b/gi, function (m) { return m.toUpperCase(); })
           .replace(/\\s+/g, ' ')
           .trim();
-        if (r.indexOf('hook') !== -1 && cleaned.indexOf('...') === -1) {
-          cleaned = cleaned.replace(/^(หยุดก่อน|พลาดมาก|ตรงปกไหม)/, '$1... ');
+        if (r.indexOf('hook') !== -1) {
+          cleaned = cleaned.replace(/^(หยุดก่อน|พลาดมาก|ตรงปกไหม)/, '$1 ');
         }
         return cleaned;
+      }
+
+      function getCleanedVoicePreviewText() {
+        var lines = (latestSceneLines && latestSceneLines.length)
+          ? latestSceneLines
+          : (latestPlainVO ? [latestPlainVO] : []);
+        if (!lines.length) return '';
+        return lines.map(function (line, idx) {
+          var role = latestSceneRoles[idx] || '';
+          return formatForNaturalSpeech(line, role);
+        }).filter(Boolean).join(' . ');
+      }
+
+      function refreshVoiceCleanBox() {
+        var box = document.getElementById('voiceCleanPreview');
+        if (!box) return;
+        var lines = (latestSceneLines && latestSceneLines.length)
+          ? latestSceneLines
+          : (latestPlainVO ? [latestPlainVO] : []);
+        if (!lines.length) {
+          box.textContent = 'ยังไม่มีบทพากย์ที่คลีนแล้ว (กด "สร้างชุดวิดีโอ & เสียงบรรยาย" ก่อน)';
+          return;
+        }
+        box.textContent = lines.map(function (line, idx) {
+          var role = latestSceneRoles[idx] || '';
+          return (idx + 1) + '. ' + formatForNaturalSpeech(line, role);
+        }).join('\\n');
+      }
+
+      function listThaiVoices() {
+        if (!('speechSynthesis' in window)) return [];
+        var voices = [];
+        try { voices = window.speechSynthesis.getVoices() || []; } catch (e) {}
+        return voices.filter(function (v) {
+          var lang = String(v.lang || '').toLowerCase();
+          var name = String(v.name || '');
+          return lang === 'th-th' || lang.indexOf('th') === 0 || /thai|kanya|narisa|premwadee|niwat|somchai/i.test(name);
+        });
+      }
+
+      function pickThaiVoice(gender) {
+        var thaiVoices = listThaiVoices();
+        if (!thaiVoices.length) return null;
+
+        thaiVoices.sort(function (a, b) {
+          var score = function (v) {
+            var n = String(v.name || '').toLowerCase();
+            var s = 0;
+            if (/premium|enhanced|natural|neural|google/.test(n)) s += 5;
+            if (/kanya|premwadee|niwat|siri/.test(n)) s += 3;
+            return s;
+          };
+          return score(b) - score(a);
+        });
+
+        if (gender === 'male') {
+          var male = thaiVoices.find(function (v) { return /niwat|somchai|male|man|boy|pattara|arun/i.test(String(v.name || '')); });
+          if (male) return { voice: male, emulated: false };
+        } else {
+          var female = thaiVoices.find(function (v) { return /kanya|premwadee|narisa|female|woman|girl|achara|siriporn/i.test(String(v.name || '')); });
+          if (female) return { voice: female, emulated: false };
+        }
+        return { voice: thaiVoices[0], emulated: true };
+      }
+
+      function getToneParams(gender, emulated, tone) {
+        var pitch = gender === 'male' ? (emulated ? 0.85 : 0.95) : (emulated ? 1.08 : 1.06);
+        var rate = gender === 'male' ? 0.96 : 0.98;
+        var label = 'สดใส/ดึงดูด';
+        if (tone === 'excited') { pitch += 0.08; rate += 0.08; label = 'ตื่นเต้น/ป้ายยาไว'; }
+        else if (tone === 'warm') { pitch -= 0.04; rate -= 0.06; label = 'อบอุ่น/น่าเชื่อถือ'; }
+        else if (tone === 'storyteller') { pitch += 0.02; rate -= 0.03; label = 'เล่าเรื่อง/มีมิติ'; }
+        return {
+          pitch: Math.max(0.7, Math.min(1.35, Number(pitch.toFixed(2)))),
+          rate: Math.max(0.8, Math.min(1.2, Number(rate.toFixed(2)))),
+          label: label
+        };
+      }
+
+      function updateVoiceGenderUI() {
+        document.querySelectorAll('.voice-gender-btn').forEach(function (b) {
+          var active = b.dataset.gender === voiceGender;
+          b.className = active
+            ? 'voice-gender-btn px-3 py-1 rounded-lg text-xs font-semibold bg-brand-500 text-white transition'
+            : 'voice-gender-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition';
+        });
+      }
+
+      function stopVoicePreview(silent) {
+        isSpeakingQueue = false;
+        speakQueueIdx = 0;
+        clearTimeout(speakTimer);
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+        if (!silent) setBoxStatus('voiceStatusBox', 'info', 'หยุดเสียงแล้ว');
+      }
+
+      function speakTextDirectly(spokenText, statusPrefix, onDone) {
+        if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance === 'undefined') {
+          setBoxStatus('voiceStatusBox', 'err', 'เบราว์เซอร์นี้ไม่รองรับเสียงอ่าน (Web Speech API) — กดคัดลอก "บทพากย์ที่คลีนแล้ว" ไปวางใน CapCut หรือแอปเสียงแทนได้เลยค่ะ');
+          toast('เบราว์เซอร์ไม่รองรับเสียงอ่าน');
+          return;
+        }
+        var picked = pickThaiVoice(voiceGender);
+        var thaiVoice = picked ? picked.voice : null;
+        var toneEl = document.getElementById('voiceTone');
+        var tone = toneEl ? toneEl.value : 'engaging';
+        var tp = getToneParams(voiceGender, !!(picked && picked.emulated), tone);
+
+        var utter = new SpeechSynthesisUtterance(spokenText);
+        utter.lang = 'th-TH';
+        if (thaiVoice) utter.voice = thaiVoice;
+        utter.rate = tp.rate;
+        utter.pitch = tp.pitch;
+
+        var started = false;
+        var genderLabel = voiceGender === 'male' ? 'เสียงชาย' : 'เสียงหญิง';
+        utter.onstart = function () {
+          started = true;
+          var voiceName = thaiVoice ? esc(thaiVoice.name) : 'เสียงเริ่มต้นของระบบ (ไม่มีเสียงไทยแยก)';
+          setBoxStatus('voiceStatusBox', 'ok', statusPrefix + ' (' + genderLabel + ' · ' + tp.label + ' · ' + voiceName + ')');
+        };
+        utter.onend = function () {
+          if (typeof onDone === 'function') onDone();
+        };
+        utter.onerror = function (ev) {
+          isSpeakingQueue = false;
+          var errCode = ev && ev.error ? ev.error : 'unknown';
+          setBoxStatus('voiceStatusBox', 'err', 'เล่นเสียงไม่สำเร็จ (' + esc(errCode) + ') — หากเป็น iPhone ให้เปิดผ่าน Safari ปิดโหมดเงียบ และเช็กว่ามีเสียงภาษาไทย (Kanya) ในเครื่องค่ะ');
+        };
+
+        try {
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          isSpeakingQueue = false;
+          setBoxStatus('voiceStatusBox', 'err', 'เริ่มเล่นเสียงไม่ได้ กรุณากดปุ่มอีกครั้ง');
+          return;
+        }
+
+        setTimeout(function () {
+          if (isSpeakingQueue && !started && !window.speechSynthesis.speaking) {
+            setBoxStatus('voiceStatusBox', 'warn', 'ยังไม่มีเสียงออก — เช็ก: (1) ปิดโหมดเงียบด้านข้าง iPhone (2) เร่งเสียงสื่อ (3) เปิดใน Safari/Chrome โดยตรง หรือกดคัดลอกบทพากย์ที่คลีนแล้วไปใช้ใน CapCut');
+          }
+        }, 1600);
+      }
+
+      function speakVoicePreview() {
+        refreshVoiceCleanBox();
+        var lines = (latestSceneLines && latestSceneLines.length)
+          ? latestSceneLines
+          : (latestPlainVO ? [latestPlainVO] : []);
+        if (!lines.length) {
+          setBoxStatus('voiceStatusBox', 'warn', 'ยังไม่มีบทพากย์ — กรุณากดปุ่ม <b>"สร้างชุดวิดีโอ &amp; เสียงบรรยาย"</b> ก่อนค่ะ');
+          toast('กดสร้างชุดวิดีโอก่อนค่ะ');
+          return;
+        }
+
+        var modeEl = document.getElementById('voicePlayMode');
+        var mode = modeEl ? modeEl.value : 'full';
+        stopVoicePreview(true);
+        isSpeakingQueue = true;
+
+        if (mode === 'scene') {
+          speakQueueIdx = 0;
+          var playScene = function () {
+            if (!isSpeakingQueue || speakQueueIdx >= lines.length) {
+              isSpeakingQueue = false;
+              setBoxStatus('voiceStatusBox', 'info', 'อ่านครบทั้ง ' + lines.length + ' ซีนแล้วค่ะ');
+              return;
+            }
+            var cleaned = formatForNaturalSpeech(lines[speakQueueIdx], latestSceneRoles[speakQueueIdx] || '');
+            var idxNow = speakQueueIdx + 1;
+            speakTextDirectly(cleaned, 'กำลังอ่านซีนที่ ' + idxNow + '/' + lines.length, function () {
+              if (!isSpeakingQueue) return;
+              speakQueueIdx += 1;
+              speakTimer = setTimeout(playScene, 320);
+            });
+          };
+          speakTimer = setTimeout(playScene, 80);
+          return;
+        }
+
+        // Default: single continuous utterance (avoids iOS/Chrome queue bugs & spelling glitches)
+        var fullCleaned = lines.map(function (line, i) {
+          return formatForNaturalSpeech(line, latestSceneRoles[i] || '');
+        }).filter(Boolean).join('. ');
+
+        speakTimer = setTimeout(function () {
+          speakTextDirectly(fullCleaned, 'กำลังอ่านบทพากย์ต่อเนื่องทั้งคลิป (' + lines.length + ' ซีน)', function () {
+            isSpeakingQueue = false;
+            setBoxStatus('voiceStatusBox', 'info', 'อ่านบทพากย์จบแล้ว — กดฟังซ้ำ สลับเสียงชาย/หญิง หรือคัดลอกบทพากย์ที่คลีนแล้วไปใช้ได้เลยค่ะ');
+          });
+        }, 80);
+      }
+
+""";
+
+# Also add clean preview box + play mode selector in HTML
+old_voice_controls = """              <select id="voiceTone" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 outline-none">
+                <option value="engaging" selected>✨ สดใส/ดึงดูด (มีเสียงสูง-ต่ำ)</option>
+                <option value="warm">💛 อบอุ่น/น่าเชื่อถือ</option>
+                <option value="excited">🔥 ตื่นเต้น/ป้ายยาไว</option>
+                <option value="storyteller">🎙️ เล่าเรื่อง/มีมิติ</option>
+              </select>
+              <button type="button" id="btnShowVoiceGuide" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold"><i class="fa-solid fa-lightbulb mr-1"></i>เคล็ดลับเสียงปัง</button>
+              <button type="button" id="btnSpeakVO" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold"><i class="fa-solid fa-play mr-1"></i> ฟังเสียงตัวอย่าง</button>"""
+
+new_voice_controls = """              <select id="voiceTone" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 outline-none">
+                <option value="engaging" selected>✨ สดใส/ดึงดูด</option>
+                <option value="warm">💛 อบอุ่น/น่าเชื่อถือ</option>
+                <option value="excited">🔥 ตื่นเต้น/ป้ายยาไว</option>
+                <option value="storyteller">🎙️ เล่าเรื่อง/มีมิติ</option>
+              </select>
+              <select id="voicePlayMode" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 outline-none">
+                <option value="full" selected>อ่านต่อเนื่องทั้งคลิป</option>
+                <option value="scene">อ่านทีละซีน</option>
+              </select>
+              <button type="button" id="btnShowVoiceGuide" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold"><i class="fa-solid fa-lightbulb mr-1"></i>เคล็ดลับเสียงปัง</button>
+              <button type="button" id="btnSpeakVO" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold"><i class="fa-solid fa-play mr-1"></i> ฟังเสียงตัวอย่าง</button>"""
+
+assert old_voice_controls in src, "old_voice_controls not found"
+src = src.replace(old_voice_controls, new_voice_controls)
+
+old_vo_pre = """          <pre id="outVO" class="p-4 rounded-2xl bg-slate-900 text-rose-200 text-xs leading-relaxed max-h-72 overflow-y-auto"></pre>"""
+new_vo_pre = """          <pre id="outVO" class="p-4 rounded-2xl bg-slate-900 text-rose-200 text-xs leading-relaxed max-h-72 overflow-y-auto"></pre>
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700">ข้อความที่คลีนแล้วพร้อมส่งให้เสียงอ่าน / วางใน CapCut</span>
+              <button type="button" data-copy-target="voiceCleanPreview" class="copy-btn text-xs font-semibold text-brand-600">คัดลอกข้อความคลีน</button>
+            </div>
+            <pre id="voiceCleanPreview" class="text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-100 leading-relaxed max-h-40 overflow-y-auto">ยังไม่มีบทพากย์ที่คลีนแล้ว (กด "สร้างชุดวิดีโอ &amp; เสียงบรรยาย" ก่อน)</pre>
+          </div>"""
+assert old_vo_pre in src, "old_vo_pre not found"
+src = src.replace(old_vo_pre, new_vo_pre)
+
+# Re-find offsets after HTML replacements
+old_block_start = src.find("      function formatForNaturalSpeech")
+old_block_end = src.find("      document.querySelectorAll('.tab-btn, .m-btn')")
+src = src[:old_block_start] + new_speech_block + src[old_block_end:]
+
+# Refresh clean preview box when generating studio
+old_gen_end = "        document.getElementById('outVO').textContent = voLines.join('\\n');"
+new_gen_end = "        document.getElementById('outVO').textContent = voLines.join('\\n');\n        refreshVoiceCleanBox();"
+assert old_gen_end in src, "old_gen_end not found"
+src = src.replace(old_gen_end, new_gen_end)
+
+# Update voiceschanged to refresh voice status if available
+old_vc = """      if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = function () {};
       }"""
+new_vc = """      if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = function () {
+          var th = listThaiVoices();
+          if (th.length) {
+            setBoxStatus('voiceStatusBox', 'info', 'พร้อมใช้งาน · พบเสียงภาษาไทยในเครื่อง ' + th.length + ' เสียง (' + esc(th[0].name) + ')');
+          }
+        };
+      }"""
+assert old_vc in src, "old_vc not found"
+src = src.replace(old_vc, new_vc)
 
-assert old_fmt in html, "old_fmt not found"
-html = html.replace(old_fmt, new_fmt)
+with open('index-v8.html', 'w', encoding='utf-8') as f:
+    f.write(src)
 
-with open("index-v7.html", "w", encoding="utf-8") as f:
-    f.write(html)
-
-print("Saved index-v7.html successfully, size:", len(html), "bytes")
+print("Saved index-v8.html successfully, size:", len(src), "bytes")
 
